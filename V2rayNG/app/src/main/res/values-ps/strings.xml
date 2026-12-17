@@ -569,36 +569,6 @@
     <string name="aether_listen_address_invalid">د Aether کمانډ %1$s ته داسې پته ورکوي چې کور یې نه مني؛ یوه IP پته او وروسته یې پورټ ولیکئ، لکه 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">د Aether کمانډ %1$s ته داسې پته ورکوي چې اپ ورسره نه وصلېږي: اپ په 127.0.0.1 کې له کور سره وصلېږي، نو 127.0.0.1، یا د ټولو پتو لپاره 0.0.0.0، او وروسته یې پورټ ولیکئ</string>
     <string name="aether_listen_port_shared">د Aether کمانډ کور ته وايي چې د خپلو دوو اورېدونکو (listeners) سره پر %1$d واوري (هغه اورېدونکی چې کمانډ یې نه یادوي بیا هم اوري: هغه چې اپ یې د Aether د اورېدو پر پورټ وصلوي، او بل هر یو د کور پر ډیفالټ پورټ، 1819، 1820 یا 1821)؛ هر اورېدونکي ته خپل جلا پورټ ورکړئ</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">د Psiphon اتصال</string>
-    <string name="aether_lab_psiphon_tactics">د Psiphon تاکتیکونه</string>
-    <string name="aether_hint_psiphon_tactics">هغه تنظیمات چې Psiphon یې له وصلېدو مخکې ستاسو د شبکې لپاره راوړي. اتوماتيک یې غیرفعال پرېږدي، ځکه چې دلته Psiphon تل د یوې پراکسي شاته چلېږي</string>
-    <string name="aether_lab_psiphon_cdn_ips">د CDN fronting IP پتې</string>
-    <string name="aether_lab_psiphon_cdn_sni">د CDN fronting د سرورونو نومونه</string>
-    <string name="aether_hint_psiphon_list">په کامو سره جلا؛ د دننني لیست لپاره یې خالي پرېږدئ</string>
-    <string name="aether_lab_psiphon_region">د وتو هېواد</string>
-    <string name="aether_psiphon_region_any">هر هېواد</string>
-    <string name="aether_lab_handshake_via">د Psiphon له لارې هینډشېک</string>
-    <string name="aether_handshake_via_off">غیرفعال</string>
-    <string name="aether_hint_handshake_via">په دې هېواد کې Psiphon د HTTP/3 هینډشېک کوي؛ بیا اتصال په بشپړ سرعت ستاسو لاین ته لېږدول کېږي، او د WARP وتون په هماغه هېواد کې پاتې کېږي. هلته Psiphon باید هماغه Cloudflare نوډ ته ورسېږي چې ستاسو لاین ورته رسېږي (له ایران څخه، DE رسېږي). وصلېدل ډېر وخت نیسي</string>
-    <string name="aether_lab_psiphon_bundled_list">له شامل شوي سرور لیست څخه پیل کول</string>
-    <string name="aether_hint_psiphon_bundled_list">فعال: Psiphon سمدستي د psiphon_servers.dat سرورونو ته وصلېږي او نوی لیست یوازې هغه وخت راوړي چې هغوی ناکام شي. غیرفعال: له لومړي اتصال مخکې نوی لیست راوړي، نو لیست باید د لاسرسي وړ وي، لکه څنګه چې د WARP شاته دی</string>
-    <string name="aether_action_clear_psiphon">د Psiphon معلومات پاکول</string>
-    <string name="aether_hint_clear_psiphon">هغه سرورونه چې Psiphon زده کړي دي او هغه لیستونه چې راوړي یې دي هېروي. بل ځل بیا له شامل شوي لیست څخه پیلېږي، یا له نوي ښکته کولو څخه کله چې پورتنی سویچ غیرفعال وي</string>
-    <string name="aether_log_psiphon_cleared">د Psiphon معلومات پاک شول</string>
-    <string name="aether_log_psiphon_clear_failed">د Psiphon معلومات پاک نه شول</string>
-    <string name="aether_psiphon_clear_blocked">د Psiphon د معلوماتو له پاکولو مخکې د Aether پروفایل اتصال پرې کړئ؛ روان اتصال یې کاروي</string>
-    <string name="aether_psiphon_unavailable">دا نسخه د Psiphon کلاینټ نه لري، نو د Psiphon لرونکی پروفایل نه شي وصلېدای</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP یوازې د MASQUE پروتوکول سره کار کوي</string>
-    <string name="aether_next_port_taken">کله چې Tor یا Psiphon په لاره کې وي، کور د Aether د اورېدو له پورټ وروسته پورټونه هم کاروي، او هېڅ یو یې د اپ د محلي پراکسي پورټ نه شي کېدای؛ په تنظیماتو کې د Aether د اورېدو پورټ بدل کړئ</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">پلونه (Bridges)</string>
-    <string name="aether_lab_tor_bridge_lines">د پل کرښې</string>
-    <string name="aether_hint_tor_bridge_lines">په هره کرښه کې یو، لکه په torrc کې: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">دا نسخه pluggable transports نه لري، نو د Tor پلونه نه شي کارېدای؛ Tor یوازې هلته وصلېږي چې بلاک نه وي</string>
-    <string name="aether_tor_needs_masque">Tor → WARP یوازې د MASQUE پروتوکول سره کار کوي</string>
-    <string name="aether_tor_psiphon_conflict">Tor او Psiphon یوازې هغه وخت یوځای کار کوي چې یو یې د تونل دننه او بل یې د هغه شاوخوا وي</string>
-    <string name="aether_tor_bridges_missing">لږ تر لږه د پل یوه کرښه ولیکئ، یا د پلونو بل تنظیم وټاکئ</string>
     <string name="aether_lab_ech">Encrypted Client Hello</string>
     <string name="aether_hint_ech">د MASQUE په هینډشېک کې د سرور نوم پټوي؛ د کارېدونکې کیلي پرته، Aether نه وصلېږي</string>
     <string name="aether_lab_ech_dns">د ECH DNS</string>
@@ -613,7 +583,6 @@
     <string name="aether_hint_exit_loc">DE,SE یوازې همدا اجازه ورکوي؛ !IR,RU همدا ردوي؛ خالي هر یو مني</string>
     <string name="aether_invalid_exit_loc">د هېوادونو دوه توري کوډونه په کامو سره جلا ولیکئ، او د ردولو لپاره یې په پیل کې ! کېږدئ</string>
     <string name="aether_invalid_nat64">NAT64 کولی شي off، هېوادونه NL، GB، FI او US، یا د IPv6 /96 پریفکسونه واخلي، په کامو سره جلا</string>
-    <string name="aether_lab_tor_relays">د پلونو سرچینې</string>
     <string name="aether_lab_other_settings">نور تنظیمات</string>
     <string name="aether_lab_command">د Aether کمانډ</string>
     <string name="aether_command_custom">په لاس سم شوی: دا کمانډ لکه څنګه چې لیکل شوی چلېږي، او پورتني تنظیمات نه پلي کېږي، پرته د Xray-core له تنظیماتو</string>
@@ -622,7 +591,6 @@
     <string name="aether_unsupported_abi">د Aether کور د دې وسیلې لپاره شتون نه لري</string>
     <string name="aether_core_stopped">د Aether کور له کاره ودرېد</string>
     <string name="aether_core_stopped_no_ech_key">د Aether کور ودرېد: ECH فعال دی، خو هېڅ کارېدونکې ECH کیلي ونه موندل شوه. د هغې پرته به د سرور نوم ناکوډ شوی لېږل شوی وای.</string>
-    <string name="aether_core_stopped_chain_ended">د Aether تونل دننه Tor یا Psiphon پای ته ورسېد، نو اتصال ودرول شو: %1$s</string>
     <string name="aether_core_connecting">د Aether کور لا هم وصلېږي</string>
     <string name="menu_item_import_config_manually_aether">د Aether کانفیګ په لاس زیاتول</string>
     <string name="aether_action_renew_key">د WARP نوې کیلي ګانې ترلاسه کول…</string>
@@ -694,58 +662,11 @@
         <item>تایید شوی</item>
         <item>کلک</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>غیرفعال</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>یوازې Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">د سکن لپاره د CDN د څنډې لیستونه</string>
-    <string name="aether_hint_psiphon_cdn_sets">دا ټاکي چې د fronting سکن په Psiphon کې له شاملو څنډې لیستونو څخه کوم یو وازمويي. که هېڅ یو نښه شوی نه وي، ټول ازمویل کېږي؛ ستاسو د خپلو IP پتو تر څنګ، له هغو وروسته ازمویل کېږي</string>
-    <string name="aether_psiphon_cdn_sets_all">په Psiphon کې ټول شامل لیستونه</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (د Psiphon لیست)</item>
-        <item>Bunny (د Psiphon لیست)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>ټاکل شوې fronting څنډې</item>
-        <item>د Android زاړه بدلونونه</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>اتوماتيک</item>
-        <item>یوازې د CDN له لارې fronting</item>
-        <item>یوازې مستقیم</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>اتوماتيک</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>غیرفعال</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>اتوماتيک</item>
-        <item>غیرفعال</item>
-        <item>فعال</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>غیرفعال</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>یوازې Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>کله چې Tor بلاک وي</item>
-        <item>له پیل څخه</item>
-        <item>هېڅکله</item>
-        <item>زما خپلې د پل کرښې</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb او عامه ریلې</item>
-        <item>یوازې عامه ریلې</item>
-        <item>یوازې bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>اتوماتيک</item>

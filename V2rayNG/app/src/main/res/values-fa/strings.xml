@@ -658,36 +658,6 @@
     <string name="aether_listen_address_invalid">فرمان Aether به %1$s نشانی‌ای می‌دهد که هسته نمی‌پذیرد؛ پس از آن یک نشانی IP و یک پورت بنویسید، مانند 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">فرمان Aether به %1$s نشانی‌ای می‌دهد که برنامه به آن وصل نمی‌شود: برنامه از راه 127.0.0.1 به هسته وصل می‌شود؛ بنابراین پس از آن 127.0.0.1 (یا 0.0.0.0 برای همهٔ نشانی‌ها) و یک پورت بنویسید</string>
     <string name="aether_listen_port_shared">فرمان Aether به هسته می‌گوید با دو شنونده روی %1$d گوش دهد (شنونده‌ای که فرمان نامی از آن نمی‌برد باز هم گوش می‌دهد: آنکه برنامه به آن وصل می‌شود روی پورت شنود Aether، و بقیه روی پورت پیش‌فرض هسته: 1819، 1820 یا 1821)؛ به هر شنونده پورت جداگانه‌ای بدهید</string>
-    <string name="aether_lab_psiphon">سایفون</string>
-    <string name="aether_lab_psiphon_mode">نحوه اتصال سایفون</string>
-    <string name="aether_lab_psiphon_tactics">تاکتیک‌های سایفون</string>
-    <string name="aether_hint_psiphon_tactics">تنظیماتی که سایفون پیش از اتصال برای شبکه شما می‌گیرد. حالت خودکار آن‌ها را خاموش می‌گذارد، چون سایفون اینجا همیشه پشت پروکسی اجرا می‌شود</string>
-    <string name="aether_lab_psiphon_cdn_ips">آی‌پی‌های CDN</string>
-    <string name="aether_lab_psiphon_cdn_sni">نام سرورهای CDN (SNI)</string>
-    <string name="aether_hint_psiphon_list">با کاما جدا کنید؛ خالی بگذارید تا فهرست داخلی استفاده شود</string>
-    <string name="aether_lab_psiphon_region">کشور خروجی</string>
-    <string name="aether_psiphon_region_any">هر کشوری</string>
-    <string name="aether_lab_handshake_via">دست‌دهی از طریق سایفون</string>
-    <string name="aether_handshake_via_off">خاموش</string>
-    <string name="aether_hint_handshake_via">سایفون در این کشور دست‌دهی HTTP/3 را انجام می‌دهد؛ سپس اتصال با سرعت کامل به خط شما منتقل می‌شود و خروجی WARP در همان کشور می‌ماند. سایفون آنجا باید به همان گره Cloudflare برسد که خط شما می‌رسد (از ایران، DE می‌رسد). اتصال بیشتر طول می‌کشد</string>
-    <string name="aether_lab_psiphon_bundled_list">شروع از فهرست سرورهای همراه برنامه</string>
-    <string name="aether_hint_psiphon_bundled_list">روشن: سایفون بی‌درنگ سرورهای psiphon_servers.dat را امتحان می‌کند و فهرست تازه را فقط وقتی می‌گیرد که آن‌ها کار نکنند. خاموش: پیش از نخستین اتصال فهرست تازه را می‌گیرد، پس فهرست باید در دسترس باشد، مثلاً از پشت WARP</string>
-    <string name="aether_action_clear_psiphon">پاک کردن داده‌های سایفون</string>
-    <string name="aether_hint_clear_psiphon">سرورهایی که سایفون یاد گرفته و فهرست‌هایی که گرفته فراموش می‌شوند. شروع بعدی دوباره از فهرست همراه برنامه است، یا اگر گزینهٔ بالا خاموش باشد، از یک دریافت تازه</string>
-    <string name="aether_log_psiphon_cleared">داده‌های سایفون پاک شد</string>
-    <string name="aether_log_psiphon_clear_failed">داده‌های سایفون پاک نشد</string>
-    <string name="aether_psiphon_clear_blocked">پیش از پاک کردن داده‌های سایفون، اتصال Aether را قطع کنید؛ اتصال فعلی از آن‌ها استفاده می‌کند</string>
-    <string name="aether_psiphon_unavailable">این نسخه کلاینت سایفون را ندارد؛ پروفایلی که از سایفون استفاده کند نمی‌تواند وصل شود</string>
-    <string name="aether_psiphon_needs_masque">حالت «اول سایفون، بعد WARP» فقط با پروتکل MASQUE کار می‌کند</string>
-    <string name="aether_next_port_taken">با تور یا سایفون در مسیر، هسته پورت‌های بعد از پورت شنود Aether را هم استفاده می‌کند و هیچ‌کدام نمی‌تواند پورت پروکسی محلی برنامه باشد؛ پورت شنود Aether را در تنظیمات تغییر دهید</string>
-    <string name="aether_lab_tor">تور (Tor)</string>
-    <string name="aether_lab_tor_bridges">پل‌ها</string>
-    <string name="aether_lab_tor_bridge_lines">خط‌های پل</string>
-    <string name="aether_hint_tor_bridge_lines">هر خط یک پل، مانند torrc: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">این نسخه انتقال‌های اتصال‌پذیر (pluggable transport) را ندارد، پس پل‌های تور قابل استفاده نیستند؛ تور فقط جایی وصل می‌شود که مسدود نباشد</string>
-    <string name="aether_tor_needs_masque">حالت «اول تور، بعد WARP» فقط با پروتکل MASQUE کار می‌کند</string>
-    <string name="aether_tor_psiphon_conflict">تور و سایفون فقط به این شکل با هم کار می‌کنند: یکی درون تونل و دیگری دور آن</string>
-    <string name="aether_tor_bridges_missing">دست‌کم یک خط پل بنویسید، یا تنظیم دیگری برای پل‌ها انتخاب کنید</string>
     <string name="aether_lab_ech">Encrypted Client Hello (ECH)</string>
     <string name="aether_hint_ech">نام سرور را در دست‌دهی MASQUE پنهان می‌کند؛ بدون کلید قابل استفاده، Aether وصل نمی‌شود</string>
     <string name="aether_lab_ech_dns">DNS برای ECH</string>
@@ -702,7 +672,6 @@
     <string name="aether_hint_exit_loc">DE,SE فقط همان‌ها را مجاز می‌کند؛ !IR,RU آن‌ها را رد می‌کند؛ خالی یعنی هر کشوری</string>
     <string name="aether_invalid_exit_loc">کدهای دوحرفی کشور را با کاما جدا بنویسید، با ! در ابتدا برای رد کردن</string>
     <string name="aether_invalid_nat64">NAT64 فقط off، کشورهای NL، GB، FI و US، یا پیشوندهای IPv6 /96 جداشده با کاما را می‌پذیرد</string>
-    <string name="aether_lab_tor_relays">منبع پل‌ها</string>
     <string name="aether_lab_other_settings">تنظیمات دیگر</string>
     <string name="aether_lab_command">فرمان Aether</string>
     <string name="aether_command_custom">دستی ویرایش شده: این فرمان همان‌طور که نوشته شده اجرا می‌شود و تنظیمات بالا اعمال نمی‌شوند، به‌جز تنظیمات Xray-core</string>
@@ -711,7 +680,6 @@
     <string name="aether_unsupported_abi">هسته Aether برای این دستگاه در دسترس نیست</string>
     <string name="aether_core_stopped">هسته Aether متوقف شده است</string>
     <string name="aether_core_stopped_no_ech_key">هسته Aether متوقف شد: ECH روشن است ولی هیچ کلید ECH قابل استفاده‌ای پیدا نشد. بدون آن، نام سرور به‌صورت آشکار فرستاده می‌شد.</string>
-    <string name="aether_core_stopped_chain_ended">تور یا سایفون درون تونل Aether از کار افتاد، پس اتصال متوقف شد: %1$s</string>
     <string name="aether_core_connecting">هسته Aether هنوز در حال اتصال است</string>
     <string name="menu_item_import_config_manually_aether">افزودن دستی کانفیگ Aether</string>
     <string name="aether_action_renew_key">دریافت کلیدهای جدید WARP…</string>
@@ -783,58 +751,11 @@
         <item>تأییدشده</item>
         <item>تضمینی</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>خاموش</item>
-        <item>اول WARP، بعد سایفون</item>
-        <item>اول سایفون، بعد WARP</item>
-        <item>فقط سایفون</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">فهرست‌های لبهٔ CDN برای اسکن</string>
-    <string name="aether_hint_psiphon_cdn_sets">کدام فهرست‌های لبهٔ داخلی سایفون در اسکن فرانتینگ امتحان شوند. هیچ‌کدام یعنی همه؛ در کنار IPهای خودتان، پس از آن‌ها امتحان می‌شوند</string>
-    <string name="aether_psiphon_cdn_sets_all">همهٔ فهرست‌های داخلی سایفون</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (فهرست سایفون)</item>
-        <item>Bunny (فهرست سایفون)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>لبه‌های گزینش‌شدهٔ فرانتینگ</item>
-        <item>بازنویسی‌های قدیمی اندروید</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>خودکار</item>
-        <item>فقط از طریق CDN</item>
-        <item>فقط مستقیم</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>خودکار</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>خاموش</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>خودکار</item>
-        <item>خاموش</item>
-        <item>روشن</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>خاموش</item>
-        <item>اول WARP، بعد تور</item>
-        <item>اول تور، بعد WARP</item>
-        <item>فقط تور</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>وقتی تور مسدود است</item>
-        <item>از همان ابتدا</item>
-        <item>هرگز</item>
-        <item>خط‌های پل خودم</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb و رله‌های عمومی</item>
-        <item>فقط رله‌های عمومی</item>
-        <item>فقط bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>خودکار</item>

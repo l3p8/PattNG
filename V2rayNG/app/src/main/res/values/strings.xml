@@ -478,7 +478,7 @@
     <string name="toast_invalid_observatory_duration">Invalid duration. Use a value like 3m or 30s.</string>
     <string name="toast_invalid_observatory_sampling">Invalid sampling. Use a positive number.</string>
     <string name="toast_invalid_aether_listen_port">Use a port from 1024 to 65532 for the Aether listen port</string>
-    <string name="toast_aether_listen_port_local_proxy">The Aether listen port and the three ports after it cannot include the local proxy port</string>
+    <string name="toast_aether_listen_port_local_proxy">The Aether listen port and the port after it cannot include the local proxy port</string>
 
     <string name="update_check_for_update">Check for update</string>
     <string name="update_already_latest_version">Already on the latest version</string>
@@ -659,44 +659,14 @@
     <string name="aether_invalid_hop">Write an address and a port, such as 162.159.192.1:2408</string>
     <string name="aether_same_hop">The two hops must be different addresses</string>
     <string name="aether_invalid_fragment">Use a number or a range such as 16-32: size 1–4096 bytes, delay 0–1000 ms</string>
-    <string name="aether_listen_port_taken">Port %1$d, which the Aether core listens on, is taken by an inbound of the configuration, such as the local proxy or the port three above the Aether listen port; change the Aether listen port in the settings, or the ports of the command</string>
-    <string name="aether_secondary_port_taken">An inbound of this configuration already listens on %1$d, the port three above the Aether listen port, which the Aether core dials out through; change the Aether listen port in the settings</string>
+    <string name="aether_listen_port_taken">Port %1$d, which the Aether core listens on, is taken by an inbound of the configuration, such as the local proxy or the port above the Aether listen port; change the Aether listen port in the settings, or the ports of the command</string>
+    <string name="aether_secondary_port_taken">An inbound of this configuration already listens on %1$d, the port above the Aether listen port, which the Aether core dials out through; change the Aether listen port in the settings</string>
     <string name="aether_listen_port_in_use">Port %1$d, which the Aether core listens on, is in use by another app; change the Aether listen port in the settings, or the ports of the command</string>
-    <string name="aether_secondary_port_in_use">Port %1$d, three above the Aether listen port, which Xray opens for the Aether core to dial out through, is in use by another app; change the Aether listen port in the settings</string>
+    <string name="aether_secondary_port_in_use">Port %1$d, above the Aether listen port, which Xray opens for the Aether core to dial out through, is in use by another app; change the Aether listen port in the settings</string>
     <string name="aether_listen_port_invalid">The Aether command tells the core to listen on %1$d, which is no port (1 to 65535); change the ports of the command</string>
     <string name="aether_listen_address_invalid">The Aether command gives %1$s an address the core does not take; write an IP address and a port after it, such as 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">The Aether command gives %1$s an address the app does not connect to: the app connects to the core on 127.0.0.1, so write 127.0.0.1, or 0.0.0.0 for every address, and a port after it</string>
-    <string name="aether_listen_port_shared">The Aether command tells the core to listen on %1$d with two of its listeners (a listener the command leaves out still listens: the one the app dials on the Aether listen port, any other on the core\'s default, 1819, 1820 or 1821); give each listener a port of its own</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Psiphon connection</string>
-    <string name="aether_lab_psiphon_tactics">Psiphon tactics</string>
-    <string name="aether_hint_psiphon_tactics">Settings Psiphon fetches for your network before it connects. Automatic leaves them off, as Psiphon always runs behind a proxy here</string>
-    <string name="aether_lab_psiphon_cdn_ips">CDN fronting IPs</string>
-    <string name="aether_lab_psiphon_cdn_sni">CDN fronting server names</string>
-    <string name="aether_hint_psiphon_list">Comma-separated; leave blank for the built-in list</string>
-    <string name="aether_lab_psiphon_region">Exit country</string>
-    <string name="aether_psiphon_region_any">Any country</string>
-    <string name="aether_lab_handshake_via">Handshake through Psiphon</string>
-    <string name="aether_handshake_via_off">Off</string>
-    <string name="aether_hint_handshake_via">Psiphon in this country makes the HTTP/3 handshake; the connection then moves to your line at full speed, and WARP\'s exit stays in that country. Psiphon there has to reach the Cloudflare node your line reaches (from Iran, DE does). Connecting takes longer</string>
-    <string name="aether_lab_psiphon_bundled_list">Start from the bundled server list</string>
-    <string name="aether_hint_psiphon_bundled_list">On: Psiphon dials the servers in psiphon_servers.dat at once and fetches a fresh list only when they fail. Off: it fetches a fresh list before its first connection, so the list must be reachable, as it is behind WARP</string>
-    <string name="aether_action_clear_psiphon">Clear Psiphon data</string>
-    <string name="aether_hint_clear_psiphon">Forgets the servers Psiphon has learned and the lists it fetched. Its next start begins from the bundled list again, or from a fresh download when the switch above is off</string>
-    <string name="aether_log_psiphon_cleared">Psiphon data cleared</string>
-    <string name="aether_log_psiphon_clear_failed">Psiphon data could not be cleared</string>
-    <string name="aether_psiphon_clear_blocked">Disconnect the Aether profile before clearing Psiphon data; the running connection uses it</string>
-    <string name="aether_psiphon_unavailable">This build does not include the Psiphon client, so a profile with Psiphon cannot connect</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP works with the MASQUE protocol only</string>
-    <string name="aether_next_port_taken">With Tor or Psiphon in the path the core also uses the ports after the Aether listen port, and none of them can be the local proxy port of the app; change the Aether listen port in the settings</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">Bridges</string>
-    <string name="aether_lab_tor_bridge_lines">Bridge lines</string>
-    <string name="aether_hint_tor_bridge_lines">One per line, as in torrc: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">This build has no pluggable transports, so Tor bridges cannot be used; Tor connects only where it is not blocked</string>
-    <string name="aether_tor_needs_masque">Tor → WARP works with the MASQUE protocol only</string>
-    <string name="aether_tor_psiphon_conflict">Tor and Psiphon go together only with one inside the tunnel and the other around it</string>
-    <string name="aether_tor_bridges_missing">Write at least one bridge line, or choose another bridge setting</string>
+    <string name="aether_listen_port_shared">The Aether command tells the core to listen on %1$d with two of its listeners (a listener the command leaves out still listens: the one the app dials on the Aether listen port, any other on the core\'s default, 1819); give each listener a port of its own</string>
     <string name="aether_lab_ech">Encrypted Client Hello</string>
     <string name="aether_hint_ech">Hides the server name of the MASQUE handshake; without a usable key, Aether does not connect</string>
     <string name="aether_lab_ech_dns">ECH DNS</string>
@@ -711,7 +681,6 @@
     <string name="aether_hint_exit_loc">DE,SE allows only those; !IR,RU refuses those; blank accepts any</string>
     <string name="aether_invalid_exit_loc">Write two-letter country codes separated by commas, with a leading ! to refuse them</string>
     <string name="aether_invalid_nat64">NAT64 takes off, the countries NL, GB, FI and US, or IPv6 /96 prefixes, separated by commas</string>
-    <string name="aether_lab_tor_relays">Bridge sources</string>
     <string name="aether_lab_other_settings">Other settings</string>
     <string name="aether_lab_command">Aether command</string>
     <string name="aether_command_custom">Edited by hand: this command runs as written, and the settings above are not applied, except for Xray-core settings</string>
@@ -720,7 +689,6 @@
     <string name="aether_unsupported_abi">The Aether core is not available for this device</string>
     <string name="aether_core_stopped">The Aether core stopped running</string>
     <string name="aether_core_stopped_no_ech_key">The Aether core stopped: ECH is on, but no usable ECH key was found. Without one, the server name would have gone out in the clear.</string>
-    <string name="aether_core_stopped_chain_ended">Tor or Psiphon inside the Aether tunnel ended, so the connection was stopped: %1$s</string>
     <string name="aether_core_connecting">The Aether core is still connecting</string>
     <string name="menu_item_import_config_manually_aether">Add Aether config manually</string>
     <string name="aether_action_renew_key">Get new WARP keys…</string>
@@ -792,58 +760,11 @@
         <item>Verified</item>
         <item>Ironclad</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>Off</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>Psiphon only</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">CDN edge lists to scan</string>
-    <string name="aether_hint_psiphon_cdn_sets">Which of the edge lists built into Psiphon the fronting scan tries. None checked means all of them; beside IPs of your own they are tried after those</string>
-    <string name="aether_psiphon_cdn_sets_all">All lists built into Psiphon</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (Psiphon list)</item>
-        <item>Bunny (Psiphon list)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>Curated fronting edges</item>
-        <item>Legacy Android overrides</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>Automatic</item>
-        <item>CDN fronting only</item>
-        <item>Direct only</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>Automatic</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>Off</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>Automatic</item>
-        <item>Off</item>
-        <item>On</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>Off</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>Tor only</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>When Tor is blocked</item>
-        <item>From the start</item>
-        <item>Never</item>
-        <item>My own bridge lines</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb and public relays</item>
-        <item>Public relays only</item>
-        <item>bridgedb only</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>Automatic</item>

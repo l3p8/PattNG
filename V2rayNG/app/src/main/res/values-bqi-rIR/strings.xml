@@ -658,36 +658,6 @@
     <string name="aether_listen_address_invalid">فرمان Aether وو %1$s یه نشونی ایده که هسته قبولش نیکونه؛ یه نشونی IP وو یه پورت بنویسین، مثل 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">فرمان Aether وو %1$s یه نشونی ایده که برنامه وو وو وصل نیبۊ: برنامه زه ری 127.0.0.1 وو هسته وصل ابۊ، پس 127.0.0.1 (یا 0.0.0.0 سی همه نشونیا) وو یه پورت بنویسین</string>
     <string name="aether_listen_port_shared">فرمان Aether وو هسته ایگه وا دو تا شنونده رو %1$d گوش بیه (شنونده‌ای که فرمان نومش نیاره باز گوش ایده: اونی که برنامه وو وو وصل ابۊ رو پورت شنود Aether، وو بقیه رو پورت پؽش فرز هسته: 1819، 1820 یا 1821)؛ وو هر شنونده یه پورت جدا بیین</string>
-    <string name="aether_lab_psiphon">سایفون</string>
-    <string name="aether_lab_psiphon_mode">نحوه اتصال سایفون</string>
-    <string name="aether_lab_psiphon_tactics">تاکتیکیای سایفون</string>
-    <string name="aether_hint_psiphon_tactics">تنظیماتی که سایفون پیش زه اتصال سی شبکه شما ایگره. حالت خودکار اونونه خاموش ایذاره، سی یه که سایفون ایچو همیشه پشت پروکسی کار اکنه</string>
-    <string name="aether_lab_psiphon_cdn_ips">آی‌پی‌های CDN</string>
-    <string name="aether_lab_psiphon_cdn_sni">نوم سرورهای CDN (SNI)</string>
-    <string name="aether_hint_psiphon_list">وا کاما جدا کنین؛ خالی بیلین تا فهرست داخلی استفاده بۊ</string>
-    <string name="aether_lab_psiphon_region">کشور خروجی</string>
-    <string name="aether_psiphon_region_any">هر کشوری</string>
-    <string name="aether_lab_handshake_via">دست‌دادن زه ری سایفون</string>
-    <string name="aether_handshake_via_off">خاموش</string>
-    <string name="aether_hint_handshake_via">سایفون من ای ولات دست‌دادن HTTP/3 نه انجوم ایده؛ بعد اتصال وا سرعت کامل وا خط شما ایره و خروجی WARP من همو ولات ایمونه. سایفون اونجا باید وا همو گره Cloudflare برسه که خط شما ایرسه (زه ایران، DE ایرسه). وصل بیین بیشتر طول اکشه</string>
-    <string name="aether_lab_psiphon_bundled_list">شروع زه لیست سرورهای همرا برنامه</string>
-    <string name="aether_hint_psiphon_bundled_list">روشن: سایفون همو اول سرورهای psiphon_servers.dat نه امتحان ایکنه و لیست تازه نه فقط وختی ایگره که اونا کار نکنن. خاموش: پیش زه اولین اتصال لیست تازه نه ایگره، پس لیست بایست در دسترس بوه، مثلاً زه پشت WARP</string>
-    <string name="aether_action_clear_psiphon">پاک کردن داده‌های سایفون</string>
-    <string name="aether_hint_clear_psiphon">سرورهایی که سایفون یاد گرهده و لیست‌هایی که گرهده فراموش ایبون. شروع بعدی دوواره زه لیست همرا برنامه‌ئه، یا اگه گزینه بالا خاموش بوه، زه یه دریافت تازه</string>
-    <string name="aether_log_psiphon_cleared">داده‌های سایفون پاک وابید</string>
-    <string name="aether_log_psiphon_clear_failed">داده‌های سایفون پاک نوابید</string>
-    <string name="aether_psiphon_clear_blocked">پیش زه پاک کردن داده‌های سایفون، اتصال Aether نه قطع کنین؛ اتصال ایسا زه اونا استفاده ایکنه</string>
-    <string name="aether_psiphon_unavailable">ای نسخه کلاینت سایفون نداره؛ پروفایلی که سایفون داشته بۊ نیتره وصل بۊ</string>
-    <string name="aether_psiphon_needs_masque">حالت «اول سایفون، بعد WARP» فقط وا پروتکل MASQUE کار اکنه</string>
-    <string name="aether_next_port_taken">وا تور یا سایفون من مسیر، هسته پورت‌یای بعد زه پورت شنود Aether هم استفاده اکنه، وو هیچ‌کوم نیتره پورت پروکسی محلی برنامه بۊ؛ پورت شنود Aether نه تو تنظیمات آلشت کنین</string>
-    <string name="aether_lab_tor">تور (Tor)</string>
-    <string name="aether_lab_tor_bridges">پل‌یا</string>
-    <string name="aether_lab_tor_bridge_lines">خط‌یای پل</string>
-    <string name="aether_hint_tor_bridge_lines">هر خط یه پل، مثل torrc: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">ای نسخه انتقال‌یای اتصال‌پذیر (pluggable transport) نداره، پس پل‌یای تور قابل استفاده نیسن؛ تور فقط جایی وصل ابۊ که مسدود نبۊ</string>
-    <string name="aether_tor_needs_masque">حالت «اول تور، بعد WARP» فقط وا پروتکل MASQUE کار اکنه</string>
-    <string name="aether_tor_psiphon_conflict">تور و سایفون فقط ای‌جور وا هم کار اکنن: یکی من تونل و اۊ یکی دور تونل</string>
-    <string name="aether_tor_bridges_missing">کم‌کم یه خط پل بنویسین، یا یه تنظیم دیه سی پل‌یا انتخاب کنین</string>
     <string name="aether_lab_ech">Encrypted Client Hello (ECH)</string>
     <string name="aether_hint_ech">نوم سرور من دست‌دادن MASQUE قایم اکنه؛ بی کلید قابل استفاده، Aether وصل نیبۊ</string>
     <string name="aether_lab_ech_dns">DNS سی ECH</string>
@@ -702,7 +672,6 @@
     <string name="aether_hint_exit_loc">DE,SE فقط هموناره مجاز اکنه؛ !IR,RU اونونه رد اکنه؛ خالی یعنی هر ولاتی</string>
     <string name="aether_invalid_exit_loc">کدیای دوحرفی ولات نه وا کاما سوا بنویسین، وا ! من اول سی رد کردن</string>
     <string name="aether_invalid_nat64">NAT64 فقط off، ولاتیای NL، GB، FI وو US، یا پیشوندیای IPv6 /96 نه که وا کاما سوا بوهن قبول اکنه</string>
-    <string name="aether_lab_tor_relays">منبع پل‌یا</string>
     <string name="aether_lab_other_settings">تنظیمات دیه</string>
     <string name="aether_lab_command">فرمان Aether</string>
     <string name="aether_command_custom">وا دست ویرایش بیده: ای فرمان همی‌طور که نوشته بیده اجرا ابۊ وو تنظیمات بالا اعمال نیبۊن، بجز تنظیمات Xray-core</string>
@@ -711,7 +680,6 @@
     <string name="aether_unsupported_abi">هسته Aether سی ای دستگاه د دسترس نیه</string>
     <string name="aether_core_stopped">هسته Aether وستاده</string>
     <string name="aether_core_stopped_no_ech_key">هسته Aether وستاده: ECH روشن هئ ولی کلید ECH قابل استفاده‌ای پیدا نبی؛ بی او، نوم سرور بی رمزنگاری فرستاده ابی</string>
-    <string name="aether_core_stopped_chain_ended">تور یا سایفون من تونل Aether وستاد، سی همی اتصال وستاده بی: %1$s</string>
     <string name="aether_core_connecting">هسته Aether هونی وصل ابۊ</string>
     <string name="menu_item_import_config_manually_aether">افزودن دستی کانفیگ Aether</string>
     <string name="aether_action_renew_key">گرفتن کلیدا تازه WARP…</string>
@@ -783,58 +751,11 @@
         <item>تأیید‌بیده</item>
         <item>تضمینی</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>خاموش</item>
-        <item>اول WARP، بعد سایفون</item>
-        <item>اول سایفون، بعد WARP</item>
-        <item>فقط سایفون</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">لیست‌های لبه CDN سی اسکن</string>
-    <string name="aether_hint_psiphon_cdn_sets">کدوم لیست‌های لبه داخلی سایفون تو اسکن فرانتینگ امتحان بوهن. هیچ‌کدوم یعنی همه؛ کنار IPهای خوتون، بعد زه اونا امتحان ایبون</string>
-    <string name="aether_psiphon_cdn_sets_all">همه لیست‌های داخلی سایفون</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (لیست سایفون)</item>
-        <item>Bunny (لیست سایفون)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>لبه‌های دست‌چین فرانتینگ</item>
-        <item>بازنویسی‌های قدیمی اندروید</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>خودکار</item>
-        <item>فقط زه راه CDN</item>
-        <item>فقط مستقیم</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>خودکار</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>خاموش</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>خودکار</item>
-        <item>خاموش</item>
-        <item>روشن</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>خاموش</item>
-        <item>اول WARP، بعد تور</item>
-        <item>اول تور، بعد WARP</item>
-        <item>فقط تور</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>وختی تور مسدوده</item>
-        <item>زه اول</item>
-        <item>هیچ‌وخت</item>
-        <item>خط‌یای پل خوم</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb و رله‌یای عمومی</item>
-        <item>فقط رله‌یای عمومی</item>
-        <item>فقط bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>خودکار</item>

@@ -662,36 +662,6 @@
     <string name="aether_listen_address_invalid">Команда Aether даёт %1$s адрес, который ядро не принимает; укажите после него IP-адрес и порт, например 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">Команда Aether даёт %1$s адрес, к которому приложение не подключается: приложение подключается к ядру через 127.0.0.1, поэтому укажите после него 127.0.0.1 (или 0.0.0.0 для всех адресов) и порт</string>
     <string name="aether_listen_port_shared">Команда Aether велит ядру слушать %1$d двумя своими слушателями (слушатель, которого команда не указывает, всё равно слушает: тот, к которому подключается приложение, — порт прослушивания Aether, остальные — порт ядра по умолчанию: 1819, 1820 или 1821); дайте каждому слушателю свой порт</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Подключение Psiphon</string>
-    <string name="aether_lab_psiphon_tactics">Тактики Psiphon</string>
-    <string name="aether_hint_psiphon_tactics">Настройки, которые Psiphon получает для вашей сети перед подключением. В автоматическом режиме они выключены, так как здесь Psiphon всегда работает за прокси</string>
-    <string name="aether_lab_psiphon_cdn_ips">IP-адреса CDN</string>
-    <string name="aether_lab_psiphon_cdn_sni">Имена серверов CDN (SNI)</string>
-    <string name="aether_hint_psiphon_list">Через запятую; пусто — встроенный список</string>
-    <string name="aether_lab_psiphon_region">Страна выхода</string>
-    <string name="aether_psiphon_region_any">Любая страна</string>
-    <string name="aether_lab_handshake_via">Рукопожатие через Psiphon</string>
-    <string name="aether_handshake_via_off">Выключено</string>
-    <string name="aether_hint_handshake_via">Psiphon в этой стране выполняет рукопожатие HTTP/3; затем соединение переходит на вашу линию на полной скорости, а выход WARP остаётся в этой стране. Psiphon там должен достигать того же узла Cloudflare, что и ваша линия (из Ирана DE достигает). Подключение занимает больше времени</string>
-    <string name="aether_lab_psiphon_bundled_list">Начинать со встроенного списка серверов</string>
-    <string name="aether_hint_psiphon_bundled_list">Вкл.: Psiphon сразу пробует серверы из psiphon_servers.dat и загружает свежий список, только если они не работают. Выкл.: загружает свежий список перед первым подключением, поэтому список должен быть доступен, например из-за WARP</string>
-    <string name="aether_action_clear_psiphon">Очистить данные Psiphon</string>
-    <string name="aether_hint_clear_psiphon">Забывает серверы, которые узнал Psiphon, и загруженные им списки. Следующий запуск снова начнётся со встроенного списка или со свежей загрузки, если переключатель выше выключен</string>
-    <string name="aether_log_psiphon_cleared">Данные Psiphon очищены</string>
-    <string name="aether_log_psiphon_clear_failed">Не удалось очистить данные Psiphon</string>
-    <string name="aether_psiphon_clear_blocked">Отключите профиль Aether перед очисткой данных Psiphon; текущее подключение их использует</string>
-    <string name="aether_psiphon_unavailable">В этой сборке нет клиента Psiphon, поэтому профиль с Psiphon не сможет подключиться</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP работает только с протоколом MASQUE</string>
-    <string name="aether_next_port_taken">С Tor или Psiphon на пути ядро использует и порты, следующие за портом прослушивания Aether, и ни один из них не может совпадать с портом локального прокси приложения; измените порт прослушивания Aether в настройках</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">Мосты</string>
-    <string name="aether_lab_tor_bridge_lines">Строки мостов</string>
-    <string name="aether_hint_tor_bridge_lines">По одной в строке, как в torrc: obfs4 1.2.3.4:443 ОТПЕЧАТОК cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">В этой сборке нет подключаемых транспортов, поэтому мосты Tor недоступны; Tor подключится только там, где он не заблокирован</string>
-    <string name="aether_tor_needs_masque">Режим Tor → WARP работает только с протоколом MASQUE</string>
-    <string name="aether_tor_psiphon_conflict">Tor и Psiphon сочетаются только так: один внутри туннеля, другой снаружи</string>
-    <string name="aether_tor_bridges_missing">Введите хотя бы одну строку моста или выберите другую настройку мостов</string>
     <string name="aether_lab_ech">Encrypted Client Hello (ECH)</string>
     <string name="aether_hint_ech">Скрывает имя сервера в рукопожатии MASQUE; без пригодного ключа Aether не подключается</string>
     <string name="aether_lab_ech_dns">DNS для ECH</string>
@@ -706,7 +676,6 @@
     <string name="aether_hint_exit_loc">DE,SE разрешает только эти страны; !IR,RU запрещает их; пустое поле принимает любую</string>
     <string name="aether_invalid_exit_loc">Укажите двухбуквенные коды стран через запятую, с ! в начале для запрета</string>
     <string name="aether_invalid_nat64">NAT64 принимает off, страны NL, GB, FI и US или префиксы IPv6 /96 через запятую</string>
-    <string name="aether_lab_tor_relays">Источники мостов</string>
     <string name="aether_lab_other_settings">Прочие настройки</string>
     <string name="aether_lab_command">Команда Aether</string>
     <string name="aether_command_custom">Изменено вручную: эта команда выполняется как написана, настройки выше не применяются, кроме настроек Xray-core</string>
@@ -715,7 +684,6 @@
     <string name="aether_unsupported_abi">Ядро Aether недоступно для этого устройства</string>
     <string name="aether_core_stopped">Ядро Aether остановлено</string>
     <string name="aether_core_stopped_no_ech_key">Ядро Aether остановлено: ECH включён, но пригодный ключ ECH не найден. Без него имя сервера ушло бы в открытом виде.</string>
-    <string name="aether_core_stopped_chain_ended">Tor или Psiphon внутри туннеля Aether завершился, поэтому соединение остановлено: %1$s</string>
     <string name="aether_core_connecting">Ядро Aether ещё подключается</string>
     <string name="menu_item_import_config_manually_aether">Добавить конфигурацию Aether вручную</string>
     <string name="aether_action_renew_key">Получить новые ключи WARP…</string>
@@ -787,58 +755,11 @@
         <item>Проверенный</item>
         <item>Надёжный</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>Выключено</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>Только Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">Списки узлов CDN для сканирования</string>
-    <string name="aether_hint_psiphon_cdn_sets">Какие встроенные в Psiphon списки узлов перебирает сканирование фронтинга. Ничего не отмечено, значит все; рядом с вашими IP они идут после них</string>
-    <string name="aether_psiphon_cdn_sets_all">Все встроенные в Psiphon списки</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (список Psiphon)</item>
-        <item>Bunny (список Psiphon)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>Отобранные узлы фронтинга</item>
-        <item>Старые переопределения Android</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>Автоматически</item>
-        <item>Только через CDN</item>
-        <item>Только напрямую</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>Автоматически</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>Выключено</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>Автоматически</item>
-        <item>Выключено</item>
-        <item>Включено</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>Выключено</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>Только Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>Когда Tor заблокирован</item>
-        <item>С самого начала</item>
-        <item>Никогда</item>
-        <item>Мои строки мостов</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb и публичные реле</item>
-        <item>Только публичные реле</item>
-        <item>Только bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>Автоматически</item>

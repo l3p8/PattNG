@@ -656,36 +656,6 @@
     <string name="aether_listen_address_invalid">Aether 命令給 %1$s 寫了核心不接受的位址；請在它後面寫 IP 位址和連接埠，例如 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">Aether 命令給 %1$s 寫了應用程式不會連線的位址：應用程式透過 127.0.0.1 連線核心，請在它後面寫 127.0.0.1（或表示所有位址的 0.0.0.0）和連接埠</string>
     <string name="aether_listen_port_shared">Aether 命令讓核心以兩個監聽器監聽 %1$d（命令未寫出的監聽器仍會監聽：應用程式連線的那個在 Aether 監聽連接埠上，其他的在核心的預設連接埠上：1819、1820 或 1821）；請為每個監聽器指定各自的連接埠</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Psiphon 連線方式</string>
-    <string name="aether_lab_psiphon_tactics">Psiphon 策略</string>
-    <string name="aether_hint_psiphon_tactics">Psiphon 在連線前為你的網路取得的設定。自動模式下保持關閉，因為這裡的 Psiphon 總在代理之後執行</string>
-    <string name="aether_lab_psiphon_cdn_ips">CDN 前置 IP</string>
-    <string name="aether_lab_psiphon_cdn_sni">CDN 前置伺服器名稱 (SNI)</string>
-    <string name="aether_hint_psiphon_list">以逗號分隔；留空使用內建清單</string>
-    <string name="aether_lab_psiphon_region">出口國家/地區</string>
-    <string name="aether_psiphon_region_any">任意國家/地區</string>
-    <string name="aether_lab_handshake_via">經 Psiphon 交握</string>
-    <string name="aether_handshake_via_off">關閉</string>
-    <string name="aether_hint_handshake_via">由該國家的 Psiphon 完成 HTTP/3 交握，隨後連線以全速轉到你的線路，WARP 出口仍在該國家。那裡的 Psiphon 必須能抵達你的線路所抵達的同一 Cloudflare 節點（從伊朗出發，DE 可以）。連線耗時較長</string>
-    <string name="aether_lab_psiphon_bundled_list">從內建伺服器清單開始</string>
-    <string name="aether_hint_psiphon_bundled_list">開啟：Psiphon 立即嘗試 psiphon_servers.dat 中的伺服器，僅在它們失敗時才取得新清單。關閉：在首次連線前先取得新清單，因此清單必須可存取，例如透過 WARP</string>
-    <string name="aether_action_clear_psiphon">清除 Psiphon 資料</string>
-    <string name="aether_hint_clear_psiphon">忘記 Psiphon 已學到的伺服器及其取得的清單。下次啟動將重新從內建清單開始；若上方開關關閉，則從新下載開始</string>
-    <string name="aether_log_psiphon_cleared">已清除 Psiphon 資料</string>
-    <string name="aether_log_psiphon_clear_failed">無法清除 Psiphon 資料</string>
-    <string name="aether_psiphon_clear_blocked">清除 Psiphon 資料前請先中斷 Aether 設定檔；目前的連線正在使用它</string>
-    <string name="aether_psiphon_unavailable">此版本未包含 Psiphon 用戶端，使用 Psiphon 的設定檔無法連線</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP 僅支援 MASQUE 協定</string>
-    <string name="aether_next_port_taken">使用 Tor 或 Psiphon 時，核心還會使用 Aether 監聽連接埠之後的連接埠，它們都不能是應用程式的本機代理連接埠；請在設定中變更 Aether 監聽連接埠</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">橋接</string>
-    <string name="aether_lab_tor_bridge_lines">橋接行</string>
-    <string name="aether_hint_tor_bridge_lines">每行一條，格式同 torrc：obfs4 1.2.3.4:443 指紋 cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">此版本未包含可插拔傳輸，無法使用 Tor 橋接；Tor 只能在未被封鎖的網路上連線</string>
-    <string name="aether_tor_needs_masque">Tor → WARP 僅支援 MASQUE 協定</string>
-    <string name="aether_tor_psiphon_conflict">Tor 與 Psiphon 只能以一個在通道內、一個在通道外的方式搭配使用</string>
-    <string name="aether_tor_bridges_missing">請至少填寫一條橋接行，或選擇其他橋接設定</string>
     <string name="aether_lab_ech">加密用戶端問候（ECH）</string>
     <string name="aether_hint_ech">隱藏 MASQUE 交握中的伺服器名稱；沒有可用的金鑰時 Aether 不會連線</string>
     <string name="aether_lab_ech_dns">ECH DNS</string>
@@ -700,7 +670,6 @@
     <string name="aether_hint_exit_loc">DE,SE 表示只允許這些；!IR,RU 表示拒絕這些；留空則接受任意</string>
     <string name="aether_invalid_exit_loc">請填寫以逗號分隔的兩位國家代碼，前加 ! 表示拒絕</string>
     <string name="aether_invalid_nat64">NAT64 只接受 off、國家 NL、GB、FI 和 US，或以逗號分隔的 IPv6 /96 前綴</string>
-    <string name="aether_lab_tor_relays">橋接來源</string>
     <string name="aether_lab_other_settings">其他設定</string>
     <string name="aether_lab_command">Aether 命令</string>
     <string name="aether_command_custom">已手動編輯：此命令按原樣執行，上方的設定不再生效（Xray-core 的設定除外）</string>
@@ -709,7 +678,6 @@
     <string name="aether_unsupported_abi">此裝置不支援 Aether 核心</string>
     <string name="aether_core_stopped">Aether 核心已停止執行</string>
     <string name="aether_core_stopped_no_ech_key">Aether 核心已停止：ECH 已開啟，但找不到可用的 ECH 金鑰。沒有金鑰，伺服器名稱就會以明文傳送。</string>
-    <string name="aether_core_stopped_chain_ended">Aether 通道內的 Tor 或 Psiphon 已結束，因此連線已停止：%1$s</string>
     <string name="aether_core_connecting">Aether 核心仍在連線中</string>
     <string name="menu_item_import_config_manually_aether">手動新增 Aether 設定</string>
     <string name="aether_action_renew_key">取得新的 WARP 金鑰…</string>
@@ -781,58 +749,11 @@
         <item>已驗證</item>
         <item>可靠</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>關閉</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>僅 Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">要掃描的 CDN 邊緣清單</string>
-    <string name="aether_hint_psiphon_cdn_sets">前置掃描嘗試 Psiphon 內建的哪些邊緣清單。都不勾選表示全部；與你自己的 IP 一起時，在這些 IP 之後嘗試</string>
-    <string name="aether_psiphon_cdn_sets_all">Psiphon 內建的全部清單</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai（Psiphon 清單）</item>
-        <item>Bunny（Psiphon 清單）</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>精選前置邊緣</item>
-        <item>舊版 Android 覆寫</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>自動</item>
-        <item>僅 CDN 前置</item>
-        <item>僅直連</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>自動</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>關閉</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>自動</item>
-        <item>關閉</item>
-        <item>開啟</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>關閉</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>僅 Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>Tor 被封鎖時</item>
-        <item>一開始就使用</item>
-        <item>從不</item>
-        <item>使用我自己的橋接行</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb 與公共中繼</item>
-        <item>僅公共中繼</item>
-        <item>僅 bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>自動</item>

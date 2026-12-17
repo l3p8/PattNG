@@ -656,36 +656,6 @@
     <string name="aether_listen_address_invalid">O comando do Aether dá a %1$s um endereço que o núcleo não aceita; informe um endereço IP seguido de uma porta, como 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">O comando do Aether dá a %1$s um endereço ao qual o app não se conecta: o app se conecta ao núcleo em 127.0.0.1, então informe 127.0.0.1, ou 0.0.0.0 para todos os endereços, seguido de uma porta</string>
     <string name="aether_listen_port_shared">O comando do Aether manda o núcleo escutar em %1$d com dois de seus listeners (um listener que o comando omite continua escutando: aquele que o app usa na porta de escuta do Aether, e qualquer outro na porta padrão do núcleo, 1819, 1820 ou 1821); dê a cada listener uma porta própria</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Conexão do Psiphon</string>
-    <string name="aether_lab_psiphon_tactics">Táticas do Psiphon</string>
-    <string name="aether_hint_psiphon_tactics">Configurações que o Psiphon busca para a sua rede antes de conectar. O modo automático as deixa desativadas, pois aqui o Psiphon sempre roda atrás de um proxy</string>
-    <string name="aether_lab_psiphon_cdn_ips">IPs de fronting via CDN</string>
-    <string name="aether_lab_psiphon_cdn_sni">Nomes de servidor de fronting via CDN</string>
-    <string name="aether_hint_psiphon_list">Separados por vírgula; deixe em branco para usar a lista embutida</string>
-    <string name="aether_lab_psiphon_region">País de saída</string>
-    <string name="aether_psiphon_region_any">Qualquer país</string>
-    <string name="aether_lab_handshake_via">Handshake pelo Psiphon</string>
-    <string name="aether_handshake_via_off">Desativado</string>
-    <string name="aether_hint_handshake_via">O Psiphon neste país faz o handshake HTTP/3; depois a conexão passa para a sua linha em velocidade total, e a saída do WARP fica naquele país. O Psiphon de lá precisa alcançar o mesmo nó da Cloudflare que a sua linha alcança (do Irã, DE alcança). A conexão demora mais</string>
-    <string name="aether_lab_psiphon_bundled_list">Começar pela lista de servidores incluída</string>
-    <string name="aether_hint_psiphon_bundled_list">Ativado: o Psiphon se conecta de imediato aos servidores de psiphon_servers.dat e só baixa uma lista nova quando eles falham. Desativado: ele baixa uma lista nova antes da primeira conexão, então a lista precisa estar acessível, como fica por trás do WARP</string>
-    <string name="aether_action_clear_psiphon">Limpar dados do Psiphon</string>
-    <string name="aether_hint_clear_psiphon">Esquece os servidores que o Psiphon aprendeu e as listas que ele baixou. Na próxima inicialização, ele começa de novo pela lista incluída, ou por um novo download quando a chave acima está desativada</string>
-    <string name="aether_log_psiphon_cleared">Dados do Psiphon limpos</string>
-    <string name="aether_log_psiphon_clear_failed">Não foi possível limpar os dados do Psiphon</string>
-    <string name="aether_psiphon_clear_blocked">Desconecte o perfil Aether antes de limpar os dados do Psiphon; a conexão em andamento os utiliza</string>
-    <string name="aether_psiphon_unavailable">Esta versão não inclui o cliente Psiphon, então um perfil com Psiphon não pode se conectar</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP funciona apenas com o protocolo MASQUE</string>
-    <string name="aether_next_port_taken">Com Tor ou Psiphon no caminho, o núcleo também usa as portas seguintes à porta de escuta do Aether, e nenhuma delas pode ser a porta do proxy local do app; altere a porta de escuta do Aether nas configurações</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">Pontes (bridges)</string>
-    <string name="aether_lab_tor_bridge_lines">Linhas de ponte</string>
-    <string name="aether_hint_tor_bridge_lines">Uma por linha, como no torrc: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">Esta versão não tem pluggable transports, então as pontes do Tor não podem ser usadas; o Tor só se conecta onde não está bloqueado</string>
-    <string name="aether_tor_needs_masque">Tor → WARP funciona apenas com o protocolo MASQUE</string>
-    <string name="aether_tor_psiphon_conflict">Tor e Psiphon só funcionam juntos com um dentro do túnel e o outro em volta dele</string>
-    <string name="aether_tor_bridges_missing">Informe pelo menos uma linha de ponte ou escolha outra configuração de pontes</string>
     <string name="aether_lab_ech">Encrypted Client Hello</string>
     <string name="aether_hint_ech">Oculta o nome do servidor no handshake do MASQUE; sem uma chave utilizável, o Aether não se conecta</string>
     <string name="aether_lab_ech_dns">DNS do ECH</string>
@@ -700,7 +670,6 @@
     <string name="aether_hint_exit_loc">DE,SE permite apenas esses; !IR,RU recusa esses; em branco aceita qualquer um</string>
     <string name="aether_invalid_exit_loc">Informe códigos de país de duas letras separados por vírgulas, com um ! no início para recusá-los</string>
     <string name="aether_invalid_nat64">O NAT64 aceita off, os países NL, GB, FI e US, ou prefixos IPv6 /96, separados por vírgulas</string>
-    <string name="aether_lab_tor_relays">Fontes de pontes</string>
     <string name="aether_lab_other_settings">Outras configurações</string>
     <string name="aether_lab_command">Comando do Aether</string>
     <string name="aether_command_custom">Editado manualmente: este comando é executado como está escrito, e as configurações acima não são aplicadas, exceto as configurações do Xray-core</string>
@@ -709,7 +678,6 @@
     <string name="aether_unsupported_abi">O núcleo Aether não está disponível para este dispositivo</string>
     <string name="aether_core_stopped">O núcleo Aether parou de funcionar</string>
     <string name="aether_core_stopped_no_ech_key">O núcleo Aether parou: o ECH está ativado, mas nenhuma chave ECH utilizável foi encontrada. Sem ela, o nome do servidor teria sido enviado sem criptografia.</string>
-    <string name="aether_core_stopped_chain_ended">O Tor ou o Psiphon dentro do túnel Aether terminou, então a conexão foi interrompida: %1$s</string>
     <string name="aether_core_connecting">O núcleo Aether ainda está se conectando</string>
     <string name="menu_item_import_config_manually_aether">Adicionar configuração Aether manualmente</string>
     <string name="aether_action_renew_key">Obter novas chaves WARP…</string>
@@ -781,58 +749,11 @@
         <item>Verificado</item>
         <item>Blindado</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>Desativado</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>Apenas Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">Listas de servidores de borda da CDN para a busca</string>
-    <string name="aether_hint_psiphon_cdn_sets">Quais das listas de servidores de borda embutidas no Psiphon a busca de fronting testa. Nenhuma marcada significa todas; junto com IPs próprios, elas são testadas depois deles</string>
-    <string name="aether_psiphon_cdn_sets_all">Todas as listas embutidas no Psiphon</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (lista do Psiphon)</item>
-        <item>Bunny (lista do Psiphon)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>Bordas de fronting selecionadas</item>
-        <item>Substituições antigas do Android</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>Automática</item>
-        <item>Apenas fronting via CDN</item>
-        <item>Apenas direta</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>Automática</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>Desativada</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>Automáticas</item>
-        <item>Desativadas</item>
-        <item>Ativadas</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>Desativado</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>Apenas Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>Quando o Tor estiver bloqueado</item>
-        <item>Desde o início</item>
-        <item>Nunca</item>
-        <item>Minhas próprias linhas de ponte</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb e relays públicos</item>
-        <item>Apenas relays públicos</item>
-        <item>Apenas bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>Automática</item>

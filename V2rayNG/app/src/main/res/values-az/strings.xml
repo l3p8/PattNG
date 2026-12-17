@@ -659,36 +659,6 @@
     <string name="aether_listen_address_invalid">Aether əmri %1$s üçün nüvənin qəbul etmədiyi ünvan yazır; ondan sonra IP ünvanı və port yazın, məsələn, 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">Aether əmri %1$s üçün tətbiqin qoşulmadığı ünvan yazır: tətbiq nüvəyə 127.0.0.1 üzərindən qoşulur, ona görə də ondan sonra 127.0.0.1 (və ya bütün ünvanlar üçün 0.0.0.0) və port yazın</string>
     <string name="aether_listen_port_shared">Aether əmri nüvəyə iki dinləyicisi ilə %1$d portunda dinləməyi bildirir (əmrin göstərmədiyi dinləyici yenə də dinləyir: tətbiqin qoşulduğu dinləyici Aether dinləmə portunda, digərləri nüvənin standart portunda: 1819, 1820 və ya 1821); hər dinləyiciyə ayrıca port verin</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Psiphon bağlantısı</string>
-    <string name="aether_lab_psiphon_tactics">Psiphon taktikaları</string>
-    <string name="aether_hint_psiphon_tactics">Psiphon-un qoşulmazdan əvvəl şəbəkəniz üçün aldığı ayarlar. Avtomatik rejim onları söndürür, çünki burada Psiphon həmişə proksi arxasında işləyir</string>
-    <string name="aether_lab_psiphon_cdn_ips">CDN fronting IP-ləri</string>
-    <string name="aether_lab_psiphon_cdn_sni">CDN fronting server adları</string>
-    <string name="aether_hint_psiphon_list">Vergüllə ayrılmış; daxili siyahı üçün boş buraxın</string>
-    <string name="aether_lab_psiphon_region">Çıxış ölkəsi</string>
-    <string name="aether_psiphon_region_any">İstənilən ölkə</string>
-    <string name="aether_lab_handshake_via">Psiphon vasitəsilə əl sıxışması</string>
-    <string name="aether_handshake_via_off">Söndürülüb</string>
-    <string name="aether_hint_handshake_via">Bu ölkədəki Psiphon HTTP/3 əl sıxışmasını edir; sonra bağlantı tam sürətlə sizin xəttinizə keçir və WARP çıxışı o ölkədə qalır. Oradakı Psiphon xəttinizin çatdığı eyni Cloudflare qovşağına çatmalıdır (İrandan DE çatır). Qoşulma daha uzun çəkir</string>
-    <string name="aether_lab_psiphon_bundled_list">Daxili server siyahısından başla</string>
-    <string name="aether_hint_psiphon_bundled_list">Aktiv: Psiphon psiphon_servers.dat faylındakı serverlərə dərhal qoşulur və təzə siyahını yalnız onlar uğursuz olduqda yükləyir. Deaktiv: ilk bağlantıdan əvvəl təzə siyahı yükləyir, ona görə siyahı əlçatan olmalıdır, WARP arxasında olduğu kimi</string>
-    <string name="aether_action_clear_psiphon">Psiphon məlumatlarını təmizlə</string>
-    <string name="aether_hint_clear_psiphon">Psiphon-un öyrəndiyi serverləri və yüklədiyi siyahıları unudur. Növbəti başlanğıc yenidən daxili siyahıdan, yuxarıdakı açar söndürülübsə isə təzə yükləmədən başlayır</string>
-    <string name="aether_log_psiphon_cleared">Psiphon məlumatları təmizləndi</string>
-    <string name="aether_log_psiphon_clear_failed">Psiphon məlumatları təmizlənə bilmədi</string>
-    <string name="aether_psiphon_clear_blocked">Psiphon məlumatlarını təmizləməzdən əvvəl Aether profilini ayırın; işləyən bağlantı onlardan istifadə edir</string>
-    <string name="aether_psiphon_unavailable">Bu versiyada Psiphon müştərisi yoxdur, ona görə Psiphon olan profil qoşula bilməz</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP yalnız MASQUE protokolu ilə işləyir</string>
-    <string name="aether_next_port_taken">Yolda Tor və ya Psiphon olduqda nüvə Aether dinləmə portundan sonrakı portlardan da istifadə edir və onların heç biri tətbiqin yerli proksi portu ola bilməz; tənzimləmələrdə Aether dinləmə portunu dəyişin</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">Körpülər</string>
-    <string name="aether_lab_tor_bridge_lines">Körpü sətirləri</string>
-    <string name="aether_hint_tor_bridge_lines">Hər sətirdə bir, torrc-dəki kimi: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">Bu versiyada pluggable transports yoxdur, ona görə Tor körpüləri istifadə edilə bilməz; Tor yalnız bloklanmadığı yerdə qoşulur</string>
-    <string name="aether_tor_needs_masque">Tor → WARP yalnız MASQUE protokolu ilə işləyir</string>
-    <string name="aether_tor_psiphon_conflict">Tor və Psiphon yalnız biri tunelin içində, digəri isə onun ətrafında olduqda birlikdə işləyir</string>
-    <string name="aether_tor_bridges_missing">Ən azı bir körpü sətri yazın və ya başqa körpü tənzimləməsi seçin</string>
     <string name="aether_lab_ech">Encrypted Client Hello (ECH)</string>
     <string name="aether_hint_ech">MASQUE əl sıxışmasının server adını gizlədir; istifadə edilə bilən açar olmadan Aether qoşulmur</string>
     <string name="aether_lab_ech_dns">ECH DNS</string>
@@ -703,7 +673,6 @@
     <string name="aether_hint_exit_loc">DE,SE yalnız bunlara icazə verir; !IR,RU bunları rədd edir; boş qalarsa, hamısı qəbul olunur</string>
     <string name="aether_invalid_exit_loc">Vergüllə ayrılmış iki hərfli ölkə kodları yazın; rədd etmək üçün əvvəlinə ! qoyun</string>
     <string name="aether_invalid_nat64">NAT64 off, NL, GB, FI və US ölkələrini və ya vergüllə ayrılmış IPv6 /96 prefikslərini qəbul edir</string>
-    <string name="aether_lab_tor_relays">Körpü mənbələri</string>
     <string name="aether_lab_other_settings">Digər tənzimləmələr</string>
     <string name="aether_lab_command">Aether əmri</string>
     <string name="aether_command_custom">Əllə redaktə edilib: bu əmr yazıldığı kimi işləyir və yuxarıdakı tənzimləmələr, Xray-core tənzimləmələri istisna olmaqla, tətbiq olunmur</string>
@@ -712,7 +681,6 @@
     <string name="aether_unsupported_abi">Aether nüvəsi bu cihaz üçün mövcud deyil</string>
     <string name="aether_core_stopped">Aether nüvəsi dayandı</string>
     <string name="aether_core_stopped_no_ech_key">Aether nüvəsi dayandı: ECH aktivdir, lakin istifadə edilə bilən ECH açarı tapılmadı. Açar olmadan server adı açıq şəkildə göndəriləcəkdi.</string>
-    <string name="aether_core_stopped_chain_ended">Aether tunelinin içindəki Tor və ya Psiphon dayandı, ona görə bağlantı dayandırıldı: %1$s</string>
     <string name="aether_core_connecting">Aether nüvəsi hələ qoşulur</string>
     <string name="menu_item_import_config_manually_aether">Aether konfiqurasiyasını əllə əlavə et</string>
     <string name="aether_action_renew_key">Yeni WARP açarları al…</string>
@@ -784,58 +752,11 @@
         <item>Təsdiqlənmiş</item>
         <item>Etibarlı</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>Söndürülüb</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>Yalnız Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">Skan ediləcək CDN kənar siyahıları</string>
-    <string name="aether_hint_psiphon_cdn_sets">Fronting skanının sınayacağı, Psiphon-a daxil edilmiş kənar siyahıları. Heç biri seçilməyibsə, hamısı sınanır; öz IP-ləriniz də varsa, bu siyahılar onlardan sonra sınanır</string>
-    <string name="aether_psiphon_cdn_sets_all">Psiphon-a daxil edilmiş bütün siyahılar</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (Psiphon siyahısı)</item>
-        <item>Bunny (Psiphon siyahısı)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>Seçilmiş fronting kənarları</item>
-        <item>Köhnə Android əvəzləmələri</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>Avtomatik</item>
-        <item>Yalnız CDN fronting</item>
-        <item>Yalnız birbaşa</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>Avtomatik</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>Söndürülüb</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>Avtomatik</item>
-        <item>Söndürülüb</item>
-        <item>Aktiv</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>Söndürülüb</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>Yalnız Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>Tor bloklandıqda</item>
-        <item>Əvvəldən</item>
-        <item>Heç vaxt</item>
-        <item>Öz körpü sətirlərim</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb və açıq releylər</item>
-        <item>Yalnız açıq releylər</item>
-        <item>Yalnız bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>Avtomatik</item>

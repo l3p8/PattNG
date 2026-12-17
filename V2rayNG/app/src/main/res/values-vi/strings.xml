@@ -656,36 +656,6 @@
     <string name="aether_listen_address_invalid">Lệnh Aether cho %1$s một địa chỉ mà lõi không nhận; hãy viết sau nó một địa chỉ IP và một cổng, chẳng hạn 127.0.0.1:20808</string>
     <string name="aether_listen_address_unreachable">Lệnh Aether cho %1$s một địa chỉ mà ứng dụng không kết nối tới: ứng dụng kết nối với lõi qua 127.0.0.1, vì vậy hãy viết sau nó 127.0.0.1 (hoặc 0.0.0.0 cho mọi địa chỉ) và một cổng</string>
     <string name="aether_listen_port_shared">Lệnh Aether bảo lõi lắng nghe trên %1$d bằng hai trình lắng nghe của nó (trình lắng nghe mà lệnh bỏ qua vẫn lắng nghe: trình mà ứng dụng kết nối tới nằm trên cổng lắng nghe của Aether, các trình khác nằm trên cổng mặc định của lõi: 1819, 1820 hoặc 1821); hãy cho mỗi trình lắng nghe một cổng riêng</string>
-    <string name="aether_lab_psiphon">Psiphon</string>
-    <string name="aether_lab_psiphon_mode">Kết nối Psiphon</string>
-    <string name="aether_lab_psiphon_tactics">Chiến thuật Psiphon</string>
-    <string name="aether_hint_psiphon_tactics">Các thiết lập Psiphon tải về cho mạng của bạn trước khi kết nối. Chế độ tự động để chúng tắt, vì ở đây Psiphon luôn chạy sau proxy</string>
-    <string name="aether_lab_psiphon_cdn_ips">IP CDN fronting</string>
-    <string name="aether_lab_psiphon_cdn_sni">Tên máy chủ CDN fronting (SNI)</string>
-    <string name="aether_hint_psiphon_list">Cách nhau bằng dấu phẩy; để trống để dùng danh sách có sẵn</string>
-    <string name="aether_lab_psiphon_region">Quốc gia đầu ra</string>
-    <string name="aether_psiphon_region_any">Bất kỳ quốc gia nào</string>
-    <string name="aether_lab_handshake_via">Bắt tay qua Psiphon</string>
-    <string name="aether_handshake_via_off">Tắt</string>
-    <string name="aether_hint_handshake_via">Psiphon ở quốc gia này thực hiện bắt tay HTTP/3; sau đó kết nối chuyển sang đường truyền của bạn với tốc độ tối đa, còn đầu ra WARP vẫn ở quốc gia đó. Psiphon ở đó phải đến được cùng nút Cloudflare mà đường truyền của bạn đến (từ Iran, DE đến được). Kết nối mất nhiều thời gian hơn</string>
-    <string name="aether_lab_psiphon_bundled_list">Bắt đầu từ danh sách máy chủ kèm theo ứng dụng</string>
-    <string name="aether_hint_psiphon_bundled_list">Bật: Psiphon thử ngay các máy chủ trong psiphon_servers.dat và chỉ tải danh sách mới khi chúng thất bại. Tắt: tải danh sách mới trước lần kết nối đầu tiên, nên danh sách phải truy cập được, chẳng hạn qua WARP</string>
-    <string name="aether_action_clear_psiphon">Xóa dữ liệu Psiphon</string>
-    <string name="aether_hint_clear_psiphon">Quên các máy chủ Psiphon đã học và các danh sách đã tải. Lần khởi động sau bắt đầu lại từ danh sách kèm theo, hoặc từ một bản tải mới nếu công tắc bên trên tắt</string>
-    <string name="aether_log_psiphon_cleared">Đã xóa dữ liệu Psiphon</string>
-    <string name="aether_log_psiphon_clear_failed">Không xóa được dữ liệu Psiphon</string>
-    <string name="aether_psiphon_clear_blocked">Ngắt kết nối hồ sơ Aether trước khi xóa dữ liệu Psiphon; kết nối đang chạy đang dùng nó</string>
-    <string name="aether_psiphon_unavailable">Bản dựng này không có ứng dụng Psiphon, nên cấu hình dùng Psiphon không thể kết nối</string>
-    <string name="aether_psiphon_needs_masque">Psiphon → WARP chỉ hoạt động với giao thức MASQUE</string>
-    <string name="aether_next_port_taken">Khi có Tor hoặc Psiphon trên đường đi, lõi còn dùng các cổng ngay sau cổng lắng nghe của Aether, và không cổng nào trong số đó được là cổng proxy cục bộ của ứng dụng; hãy đổi cổng lắng nghe của Aether trong phần cài đặt</string>
-    <string name="aether_lab_tor">Tor</string>
-    <string name="aether_lab_tor_bridges">Cầu nối (bridge)</string>
-    <string name="aether_lab_tor_bridge_lines">Các dòng bridge</string>
-    <string name="aether_hint_tor_bridge_lines">Mỗi dòng một bridge, như trong torrc: obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0</string>
-    <string name="aether_tor_transports_unavailable">Bản dựng này không có pluggable transport, nên không dùng được bridge của Tor; Tor chỉ kết nối được ở nơi không bị chặn</string>
-    <string name="aether_tor_needs_masque">Tor → WARP chỉ hoạt động với giao thức MASQUE</string>
-    <string name="aether_tor_psiphon_conflict">Tor và Psiphon chỉ kết hợp được khi một cái nằm trong đường hầm và cái kia bao quanh nó</string>
-    <string name="aether_tor_bridges_missing">Hãy nhập ít nhất một dòng bridge, hoặc chọn thiết lập bridge khác</string>
     <string name="aether_lab_ech">Encrypted Client Hello (ECH)</string>
     <string name="aether_hint_ech">Ẩn tên máy chủ trong bắt tay MASQUE; không có khóa dùng được thì Aether không kết nối</string>
     <string name="aether_lab_ech_dns">DNS cho ECH</string>
@@ -700,7 +670,6 @@
     <string name="aether_hint_exit_loc">DE,SE chỉ cho phép các nước đó; !IR,RU từ chối các nước đó; để trống chấp nhận mọi nơi</string>
     <string name="aether_invalid_exit_loc">Hãy nhập mã quốc gia hai chữ cái, phân cách bằng dấu phẩy, thêm ! ở đầu để từ chối</string>
     <string name="aether_invalid_nat64">NAT64 chỉ nhận off, các quốc gia NL, GB, FI và US, hoặc tiền tố IPv6 /96, phân cách bằng dấu phẩy</string>
-    <string name="aether_lab_tor_relays">Nguồn bridge</string>
     <string name="aether_lab_other_settings">Cài đặt khác</string>
     <string name="aether_lab_command">Lệnh Aether</string>
     <string name="aether_command_custom">Đã sửa tay: lệnh này chạy đúng như đã viết, các thiết lập bên trên không được áp dụng, trừ các thiết lập của Xray-core</string>
@@ -709,7 +678,6 @@
     <string name="aether_unsupported_abi">Lõi Aether không khả dụng cho thiết bị này</string>
     <string name="aether_core_stopped">Lõi Aether đã dừng chạy</string>
     <string name="aether_core_stopped_no_ech_key">Lõi Aether đã dừng: ECH đang bật nhưng không tìm thấy khóa ECH dùng được. Không có khóa, tên máy chủ sẽ bị gửi đi ở dạng rõ.</string>
-    <string name="aether_core_stopped_chain_ended">Tor hoặc Psiphon bên trong đường hầm Aether đã dừng, nên kết nối đã bị dừng: %1$s</string>
     <string name="aether_core_connecting">Lõi Aether vẫn đang kết nối</string>
     <string name="menu_item_import_config_manually_aether">Thêm cấu hình Aether thủ công</string>
     <string name="aether_action_renew_key">Lấy khóa WARP mới…</string>
@@ -781,58 +749,11 @@
         <item>Đã xác minh</item>
         <item>Chắc chắn</item>
     </string-array>
-    <string-array name="aether_psiphon_entries">
-        <item>Tắt</item>
-        <item>WARP → Psiphon</item>
-        <item>Psiphon → WARP</item>
-        <item>Chỉ Psiphon</item>
-    </string-array>
-    <string name="aether_lab_psiphon_cdn_sets">Danh sách biên CDN để quét</string>
-    <string name="aether_hint_psiphon_cdn_sets">Quét fronting thử những danh sách biên tích hợp nào của Psiphon. Không chọn gì nghĩa là tất cả; cùng với IP của bạn, chúng được thử sau các IP đó</string>
-    <string name="aether_psiphon_cdn_sets_all">Tất cả danh sách tích hợp của Psiphon</string>
-    <string-array name="aether_psiphon_cdn_set_entries">
-        <item>Cloudflare</item>
-        <item>Fastly</item>
-        <item>CloudFront</item>
-        <item>Akamai (danh sách Psiphon)</item>
-        <item>Bunny (danh sách Psiphon)</item>
-        <item>Vercel</item>
-        <item>GitHub</item>
-        <item>Các biên fronting tuyển chọn</item>
-        <item>Ghi đè Android cũ</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_entries">
-        <item>Tự động</item>
-        <item>Chỉ qua CDN</item>
-        <item>Chỉ trực tiếp</item>
-    </string-array>
     <string-array name="aether_opener_entries">
         <item>Tự động</item>
         <item>STUN</item>
         <item>QUIC v2</item>
         <item>Tắt</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_entries">
-        <item>Tự động</item>
-        <item>Tắt</item>
-        <item>Bật</item>
-    </string-array>
-    <string-array name="aether_tor_entries">
-        <item>Tắt</item>
-        <item>WARP → Tor</item>
-        <item>Tor → WARP</item>
-        <item>Chỉ Tor</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_entries">
-        <item>Khi Tor bị chặn</item>
-        <item>Ngay từ đầu</item>
-        <item>Không bao giờ</item>
-        <item>Dòng bridge của riêng tôi</item>
-    </string-array>
-    <string-array name="aether_tor_relays_entries">
-        <item>bridgedb và relay công khai</item>
-        <item>Chỉ relay công khai</item>
-        <item>Chỉ bridgedb</item>
     </string-array>
     <string-array name="aether_obfuscation_entries">
         <item>Tự động</item>

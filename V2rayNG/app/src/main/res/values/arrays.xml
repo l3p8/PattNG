@@ -305,50 +305,6 @@
         <item>v6</item>
         <item>both</item>
     </string-array>
-    <string-array name="aether_psiphon_values" translatable="false">
-        <item>off</item>
-        <item>chain</item>
-        <item>reverse</item>
-        <item>only</item>
-    </string-array>
-    <string-array name="aether_psiphon_cdn_set_values" translatable="false">
-        <item>cloudflare</item>
-        <item>fastly</item>
-        <item>cloudfront</item>
-        <item>psiphon-akamai</item>
-        <item>psiphon-bunny</item>
-        <item>vercel</item>
-        <item>github</item>
-        <item>curated-fronting</item>
-        <item>legacy-android-overrides</item>
-    </string-array>
-    <string-array name="aether_psiphon_mode_values" translatable="false">
-        <item>auto</item>
-        <item>cdn</item>
-        <item>direct</item>
-    </string-array>
-    <string-array name="aether_psiphon_tactics_values" translatable="false">
-        <item>auto</item>
-        <item>off</item>
-        <item>on</item>
-    </string-array>
-    <string-array name="aether_tor_values" translatable="false">
-        <item>off</item>
-        <item>chain</item>
-        <item>reverse</item>
-        <item>only</item>
-    </string-array>
-    <string-array name="aether_tor_bridges_values" translatable="false">
-        <item>auto</item>
-        <item>first</item>
-        <item>never</item>
-        <item>own</item>
-    </string-array>
-    <string-array name="aether_tor_relays_values" translatable="false">
-        <item>auto</item>
-        <item>only</item>
-        <item>off</item>
-    </string-array>
     <string-array name="target_strategy_values" translatable="false">
         <item>AsIs</item>
         <item>UseIP</item>
