@@ -191,9 +191,12 @@ whitespace outside touched declarations or reorder imports except as the diff re
 
 # PattNG fork modifications
 
-This fork is not upstream `patterniha/PattNG`. It carries a purged Aether core
-and builds for one ABI. `scripts/apply-fork-edits.sh` re-applies the mechanical
-parts after a merge of upstream; run it with `--check` to see what is left.
+This fork is not upstream `patterniha/PattNG`. It carries a purged Aether core,
+and builds one artifact: the F-Droid flavor for arm64-v8a.
+`scripts/apply-fork-edits.sh` re-applies the mechanical parts after a merge of
+upstream; run it with `--check` to see what is left. It covers the submodule,
+the ABI list and the deleted scripts, but not the workflow changes below, which
+a merge has to carry across by hand.
 
 ## The core
 
@@ -206,13 +209,33 @@ parts after a merge of upstream; run it with `--check` to see what is left.
   `patterniha/Aether` is at 2.5.2. What that costs is the IPv6 handshake change
   in `handoff.rs`; cherry-pick it if it is ever wanted.
 
-## One ABI
+## One ABI, one flavor
 
 - `V2rayNG/app/build.gradle.kts`: the ABI splits default to `arm64-v8a`, and no
   universal APK is produced. `ABI_FILTERS` still overrides the list.
 - `.github/workflows/build.yml`: the Rust targets are `aarch64-linux-android`
   alone, the native-library check expects `lib/arm64-v8a/libaether.so` and
   nothing else, and only the arm64-v8a APK is uploaded.
+- The workflow runs `:app:assembleFdroidRelease` and `:app:testFdroidDebugUnitTest`,
+  so the Play Store flavor is not built. The artifact holds one APK.
+- That APK is 61.49 MiB. GitHub's artifact size is not it: the run reports
+  37.07 MiB for the same file. 2dust's arm64-v8a APK at the same version is
+  33.09 MiB. The gap is mostly the DEX, which this build stores uncompressed
+  (37.10 MiB) where 2dust deflates it (12.94 MiB for a larger raw DEX); the
+  cause is not the AGP version, the Gradle version, `useLegacyPackaging` or
+  `gradle.properties`, all of which match 2dust. Unresolved.
+- The workflow triggers on `push: branches: [master]` and `workflow_dispatch`,
+  while this fork works on `my-releases`, so a push here builds nothing until
+  the filter names the branch. Every run so far was a manual dispatch.
+
+## Unsigned releases
+
+There is no `APP_KEYSTORE_BASE64` secret on this fork, and Gradle carries no
+`signingConfigs`: signing comes only from the `-Pandroid.injected.signing.*`
+properties the workflow passes. `Decode Keystore` therefore writes no keystore
+and the release is assembled unsigned; the tests and the check of the native
+libraries run the same. Add the secret and the APK is signed again. The secret
+cannot be read in a step's `if`, which is why that step decides for itself.
 
 ## No Tor, no Psiphon
 
@@ -258,6 +281,6 @@ Two things a merge of upstream has to watch:
   always run now; the constant can go when the blocks are unwrapped by hand.
 - The tests describe the carriers no more: the ones that only existed for them
   are gone and the rest ask of the port layout and the listeners that are left.
-  `:app:testPlaystoreDebugUnitTest` passes. The locale files keep the old "three
+  `:app:testFdroidDebugUnitTest` passes. The locale files keep the old "three
   ports above" wording in the four listen-port strings; the English ones were
   reworded.
