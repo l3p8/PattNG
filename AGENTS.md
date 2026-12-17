@@ -186,3 +186,75 @@ whitespace outside touched declarations or reorder imports except as the diff re
   issue requires it. Keep a stable path for supported non-preview devices, gate by runtime API or
   feature availability, and test both paths. After an API guard, opt-in, or lint suppression, run
   `:app:lintPlaystoreDebug` and also `:app:lintFdroidDebug` when behavior differs by distribution.
+
+---
+
+# PattNG fork modifications
+
+This fork is not upstream `patterniha/PattNG`. It carries a purged Aether core
+and builds for one ABI. `scripts/apply-fork-edits.sh` re-applies the mechanical
+parts after a merge of upstream; run it with `--check` to see what is left.
+
+## The core
+
+- `aether` submodule: `https://github.com/l3p8/Aether.git`, not upstream's
+  `patterniha/Aether`. That fork carries no Tor and no Psiphon, so the core has
+  neither, and neither `psiphon-build.sh` nor `pt-build.sh` exists in it.
+- `compile-aether.sh` builds `arm64-v8a` alone and passes no `--features`; the
+  `tor` feature is gone from the core's manifest.
+- The core is behind upstream's: it is based on aether 2.5.0, while
+  `patterniha/Aether` is at 2.5.2. What that costs is the IPv6 handshake change
+  in `handoff.rs`; cherry-pick it if it is ever wanted.
+
+## One ABI
+
+- `V2rayNG/app/build.gradle.kts`: the ABI splits default to `arm64-v8a`, and no
+  universal APK is produced. `ABI_FILTERS` still overrides the list.
+- `.github/workflows/build.yml`: the Rust targets are `aarch64-linux-android`
+  alone, the native-library check expects `lib/arm64-v8a/libaether.so` and
+  nothing else, and only the arm64-v8a APK is uploaded.
+
+## No Tor, no Psiphon
+
+Gone from the app, with the core that took them:
+
+- the enums `AetherPsiphon`, `AetherPsiphonCdnSet`, `AetherPsiphonMode`,
+  `AetherPsiphonTactics`, `AetherTor`, `AetherTorBridges`, `AetherTorRelays`
+- the profile fields `aetherPsiphon*`, `aetherTor*` and `aetherHandshakeVia`,
+  and the `psiphon`, `tor`, `bridges`, `cdn_*`, `region`, `handshake_via` link
+  parameters that went with them
+- `AetherCoreManager`: the carrier flags and their port allocation, the helper
+  binaries and the environment they were given, the readiness word, the
+  chain-end handling, the reaping of helper processes, `pathOf`'s carrier names,
+  `leavesThroughWarp`, and the Psiphon datastore
+- `AetherCore`: the carrier listeners, so `LISTENERS` is `--bind` and the HTTP
+  proxy, and `listenerGroups` is one group
+- `AetherEditorSource`: `isPsiphonAvailable`, `isTorTransportsAvailable`,
+  `clearPsiphonData`, `psiphonRegions`
+- `PsiphonServerList`, the `psiphon_servers.dat` asset and its row on the Asset
+  files screen, and `AppConfig`'s `PREF_PSIPHON_REGIONS`, `PSIPHON_SERVERS_*`
+- `AetherFmt.Problem`: `PSIPHON_NEEDS_MASQUE`, `NEXT_PORT_TAKEN`,
+  `TOR_NEEDS_MASQUE`, `TOR_PSIPHON_CONFLICT`, `TOR_BRIDGES_MISSING`
+- the strings and arrays of all of it, in every locale
+- `compile-psiphon.sh`, `compile-pt.sh`, `fetch-psiphon-servers.sh` and their
+  workflow steps
+
+Behaviour that follows from it, and is meant to:
+
+- `SECONDARY_SOCKS_OFFSET` is 1, not 3: the core takes one port above the
+  listen port now, not three.
+- `defaultTargetStrategy` gives every Aether profile `ForceIPv4v6`; there is no
+  carrier whose exit would look names up instead.
+- `AetherCoreManager.connectsOverTcp` and `masqueOverHttp2` no longer take a
+  carrier, so they ask only of the protocol and the transport.
+- A scan binds no port of its own: `AetherScanner` passes 0.
+
+Two things a merge of upstream has to watch:
+
+- `ServerAetherActivity` keeps `val warpUsed = true` where it used to ask whether
+  a carrier ran alone. The four blocks it guards are the WARP settings, which
+  always run now; the constant can go when the blocks are unwrapped by hand.
+- The unit tests still describe the carriers. `:app:testPlaystoreDebugUnitTest`
+  does not compile until they are updated, and `scripts/apply-fork-edits.sh`
+  lists the files. The locale files keep the old "three ports above" wording in
+  the four listen-port strings; the English ones were reworded.
