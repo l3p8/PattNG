@@ -150,7 +150,7 @@ jobs:
         chmod 755 gradlew
         # The JVM unit tests are the only automated check of the Kotlin logic; a failure stops the
         # build before anything is assembled or signed.
-        ./gradlew :app:testPlaystoreDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
+        ./gradlew :app:testFdroidDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
         ./gradlew licenseFdroidReleaseReport -PNDK_VERSION="$NDK_VERSION"
         # Signed when a keystore is there, unsigned when there is not: the APK is the same build.
         signing=()
@@ -162,7 +162,8 @@ jobs:
             "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
           )
         fi
-        ./gradlew assembleRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" "${signing[@]}"
+        # F-Droid and arm64-v8a only: the Play Store flavor is not published from this fork.
+        ./gradlew :app:assembleFdroidRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" "${signing[@]}"
     
     - name: Check the native libraries in the APKs
       run: |
