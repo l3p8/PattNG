@@ -10,9 +10,7 @@ import com.v2ray.ang.enums.AetherFingerprint
 import com.v2ray.ang.enums.AetherIpVersion
 import com.v2ray.ang.enums.AetherObfuscation
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
 import com.v2ray.ang.enums.AetherScanMode
-import com.v2ray.ang.enums.AetherTor
 import com.v2ray.ang.enums.AetherTransport
 import com.v2ray.ang.enums.EConfigType
 import kotlinx.coroutines.CompletableDeferred

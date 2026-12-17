@@ -3,8 +3,6 @@ package com.v2ray.ang.core
 import com.v2ray.ang.dto.ByName
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherTor
 import com.v2ray.ang.enums.EConfigType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
