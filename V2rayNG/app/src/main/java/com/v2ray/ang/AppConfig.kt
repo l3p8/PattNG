@@ -102,8 +102,6 @@ object AppConfig {
     const val PREF_CHECK_UPDATE_PRE_RELEASE = "pref_check_update_pre_release"
     const val PREF_GEO_FILES_SOURCES = "pref_geo_files_sources"
 
-    /** The exit countries Psiphon last reported it can leave from, ISO codes comma separated; see PsiphonServerList. */
-    const val PREF_PSIPHON_REGIONS = "pref_psiphon_regions"
     const val PREF_USE_HEV_TUNNEL = "pref_use_hev_tunnel_v2"
     const val PREF_HEV_TUNNEL_LOGLEVEL = "pref_hev_tunnel_loglevel"
     const val PREF_HEV_TUNNEL_RW_TIMEOUT = "pref_hev_tunnel_rw_timeout_v2"
@@ -205,13 +203,6 @@ object AppConfig {
     const val GEOIP_DAT = "geoip.dat"
     const val GEOIP_ONLY_CN_PRIVATE_DAT = "geoip-only-cn-private.dat"
     const val GEOIP_ONLY_CN_PRIVATE_URL = "$GITHUB_RAW_URL/Loyalsoldier/geoip/release/$GEOIP_ONLY_CN_PRIVATE_DAT"
-
-    /** Psiphon's signed server list, as its client downloads it: shipped by every build and kept beside the geo files. */
-    const val PSIPHON_SERVERS_DAT = "psiphon_servers.dat"
-    const val PSIPHON_SERVERS_URL = "https://s3.amazonaws.com//psiphon/web/mjr4-p23r-puwl/server_list_compressed"
-
-    /** When the bundled list was published, as the build recorded it from the download: seconds since the epoch. */
-    const val PSIPHON_SERVERS_STAMP = "psiphon_servers.stamp"
 
     /** Ports and addresses for various services. */
     const val PORT_LOCAL_DNS = "10853"

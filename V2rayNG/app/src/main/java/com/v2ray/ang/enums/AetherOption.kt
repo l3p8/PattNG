@@ -19,7 +19,7 @@ enum class AetherProtocol(val type: String, val core: String = type) {
 
     /**
      * Whether MASQUE carries the tunnel, which then uses the MASQUE transport, fragmentation and key, and goes
-     * through Tor or Psiphon around it, which carry TCP alone, over HTTP/2.
+     * over HTTP/2 when the transport asks for it.
      */
     val overMasque: Boolean get() = this == MASQUE || this == MIM || this == WG_OVER_MASQUE
 
@@ -103,130 +103,6 @@ enum class AetherIpVersion(val type: String) {
 
     companion object {
         fun fromString(type: String?) = entries.find { it.type == type } ?: V4
-    }
-}
-
-/** Where Psiphon stands in the tunnel of a profile, named the way the core names it. */
-enum class AetherPsiphon(val type: String) {
-    OFF("off"),
-
-    /** The tunnel carries Psiphon: the app dials Psiphon, which leaves through WARP. */
-    CHAIN("chain"),
-
-    /** Psiphon carries the tunnel: WARP is reached through Psiphon, and the app dials WARP. */
-    REVERSE("reverse"),
-
-    /** No WARP at all: the app dials Psiphon itself. */
-    ONLY("only");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: OFF
-    }
-}
-
-/**
- * The lists of CDN edges built into Psiphon's client, named the way its config names them and in
- * the order the app hands them over, which is the order the scan tries them.
- */
-enum class AetherPsiphonCdnSet(val type: String) {
-    CLOUDFLARE("cloudflare"),
-    FASTLY("fastly"),
-    CLOUDFRONT("cloudfront"),
-    AKAMAI("psiphon-akamai"),
-    BUNNY("psiphon-bunny"),
-    VERCEL("vercel"),
-    GITHUB("github"),
-    CURATED("curated-fronting"),
-    LEGACY("legacy-android-overrides");
-
-    companion object {
-        /** The sets named in [text], a comma or space separated list: in the order above, once each, strangers left out. */
-        fun parse(text: String?): List<AetherPsiphonCdnSet> {
-            val named = text.orEmpty().split(Regex("[,\\s]+")).filter { it.isNotEmpty() }.toSet()
-            return entries.filter { it.type in named }
-        }
-
-        /** [sets] as the core and the profile take them, comma separated; null for none. */
-        fun join(sets: Collection<AetherPsiphonCdnSet>): String? =
-            entries.filter { it in sets }.joinToString(",") { it.type }.ifEmpty { null }
-    }
-}
-
-/** How Psiphon reaches its servers. */
-enum class AetherPsiphonMode(val type: String) {
-    AUTO("auto"),
-    CDN("cdn"),
-    DIRECT("direct");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: AUTO
-    }
-}
-
-/**
- * Whether Psiphon fetches its tactics, the core's --psiphon-tactics (patterniha/Aether), which takes [core] for it.
- * [AUTO] leaves them to the core, which turns them off behind a proxy, as the app always runs Psiphon.
- */
-enum class AetherPsiphonTactics(val type: String, val core: String?) {
-    AUTO("auto", null),
-    OFF("off", "0"),
-    ON("on", "1");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: AUTO
-    }
-}
-
-/** Where Tor stands in the tunnel of a profile, named the way the core names it: the same three places as [AetherPsiphon]. */
-enum class AetherTor(val type: String) {
-    OFF("off"),
-
-    /** The tunnel carries Tor: the app dials Tor, which leaves through WARP, so the network never sees Tor. */
-    CHAIN("chain"),
-
-    /** Tor carries the tunnel: WARP is reached from a Tor exit, and the app dials WARP. */
-    REVERSE("reverse"),
-
-    /** No WARP at all: the app dials Tor itself. */
-    ONLY("only");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: OFF
-    }
-}
-
-/** When Tor turns to bridges. */
-enum class AetherTorBridges(val type: String) {
-    /** Tor is tried plainly first, and bridges are fetched when that gets nowhere. */
-    AUTO("auto"),
-
-    /** Bridges from the start, without trying Tor plainly. */
-    FIRST("first"),
-
-    /** Never, however blocked the network looks. */
-    NEVER("never"),
-
-    /** The bridge lines of the profile, and no other. */
-    OWN("own");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: AUTO
-    }
-}
-
-/** Where Tor's fetched bridges come from: bridgedb, the public relays onionoo lists used as plain bridges, or both. */
-enum class AetherTorRelays(val type: String) {
-    /** bridgedb and the relays together, the core's own choice. */
-    AUTO("auto"),
-
-    /** The relays alone; bridgedb hands out few bridges, and they are blocked early. */
-    ONLY("only"),
-
-    /** bridgedb alone. */
-    OFF("off");
-
-    companion object {
-        fun fromString(type: String?) = entries.find { it.type == type } ?: AUTO
     }
 }
 

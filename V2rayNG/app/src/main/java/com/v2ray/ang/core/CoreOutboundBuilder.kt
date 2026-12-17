@@ -94,16 +94,15 @@ object CoreOutboundBuilder {
     }
 
     /**
-     * PattNG: the targetStrategy of [profile] when it stores none. An Aether profile whose traffic leaves its core
-     * through WARP gets ForceIPv4v6: the core looks names up inside the tunnel with no cache, once for every UDP
-     * datagram, so Xray's DNS, with its cache, looks them up first, IPv4 before IPv6, and a name it cannot look up is
-     * not sent at all. Every other profile passes names on as they are (AsIs, Xray's own): an Aether one whose traffic
-     * leaves through Tor or Psiphon, which look names up at their exit; a WireGuard one, whose tunnel looks names up
-     * with the profile's own DNS and keeps the answers; and one of any other type, whose server looks them up. Where an
+     * PattNG: the targetStrategy of [profile] when it stores none. An Aether profile gets ForceIPv4v6: its core looks
+     * names up inside the tunnel with no cache, once for every UDP datagram, so Xray's DNS, with its cache, looks them
+     * up first, IPv4 before IPv6, and a name it cannot look up is not sent at all. Every other profile passes names on
+     * as they are (AsIs, Xray's own): a WireGuard one, whose tunnel looks names up with the profile's own DNS and keeps
+     * the answers; and one of any other type, whose server looks them up. Where an
      * outbound carries something else than your traffic, see [applyChainTargetStrategies] and [toOutboundAetherExit].
      */
     fun defaultTargetStrategy(profile: ProfileItem): String =
-        if (profile.configType == EConfigType.AETHER && AetherCore.leavesThroughWarp(profile)) {
+        if (profile.configType == EConfigType.AETHER) {
             AppConfig.TARGET_STRATEGY_FORCE_IPV4V6
         } else {
             AppConfig.TARGET_STRATEGY_AS_IS

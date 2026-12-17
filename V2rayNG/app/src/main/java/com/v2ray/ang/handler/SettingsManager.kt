@@ -11,7 +11,6 @@ import com.v2ray.ang.AppConfig.GEOSITE_PRIVATE
 import com.v2ray.ang.AppConfig.TAG_DIRECT
 import com.v2ray.ang.AppConfig.VPN
 import com.v2ray.ang.core.AetherCoreManager
-import com.v2ray.ang.core.PsiphonServerList
 import com.v2ray.ang.dto.ByName
 import com.v2ray.ang.dto.V2rayConfig
 import com.v2ray.ang.dto.entities.ProfileEntry
@@ -377,9 +376,9 @@ object SettingsManager {
 
     /**
      * PattNG: the loopback port every Aether core listens on, whatever its profile, as every profile
-     * shares the local proxy port; the app runs one core at a time. The three ports after it go to
-     * Tor and Psiphon and to the inbound the core dials out through. A value that is no such port
-     * gives way to the default, see AetherCoreManager.listenPortOf.
+     * shares the local proxy port; the app runs one core at a time. The port after it goes to the
+     * inbound the core dials out through. A value that is no such port gives way to the default, see
+     * AetherCoreManager.listenPortOf.
      */
     fun getAetherListenPort(): Int =
         AetherCoreManager.listenPortOf(MmkvManager.decodeSettingsString(AppConfig.PREF_AETHER_LISTEN_PORT))
@@ -402,20 +401,9 @@ object SettingsManager {
 
         try {
             val geo = arrayOf(AppConfig.GEOSITE_DAT, AppConfig.GEOIP_DAT, AppConfig.GEOIP_ONLY_CN_PRIVATE_DAT)
-            // The bundled Psiphon list is the newest the build could fetch. It goes over the copy only when it
-            // was published after the copy was made, never over a file the user picked, and the copy takes the
-            // list's publication time so that the next build is compared with the list, not with the copy.
-            val publishedAt = PsiphonServerList.publishedAt(
-                runCatching { assets.open(AppConfig.PSIPHON_SERVERS_STAMP).use { it.bufferedReader().readText() } }.getOrNull()
-            )
-            // "file" is the address the Asset files screen saves for a file the user picked.
-            val keptByUser = MmkvManager.decodeAssetUrls().any { it.assetUrl.remarks == AppConfig.PSIPHON_SERVERS_DAT && it.assetUrl.url == "file" }
             assets.list("")
-                ?.filter { geo.contains(it) || it == AppConfig.PSIPHON_SERVERS_DAT }
-                ?.filter { name ->
-                    val copy = File(extFolder, name)
-                    if (name == AppConfig.PSIPHON_SERVERS_DAT) PsiphonServerList.bundledListGoesOver(copy, publishedAt, keptByUser) else !copy.exists()
-                }
+                ?.filter { geo.contains(it) }
+                ?.filter { name -> !File(extFolder, name).exists() }
                 ?.forEach {
                     val target = File(extFolder, it)
                     assets.open(it).use { input ->
@@ -423,7 +411,6 @@ object SettingsManager {
                             input.copyTo(output)
                         }
                     }
-                    if (it == AppConfig.PSIPHON_SERVERS_DAT && publishedAt > 0) target.setLastModified(publishedAt)
                     LogUtil.i(AppConfig.TAG, "Copied from apk assets folder to ${target.absolutePath}")
                 }
         } catch (e: Exception) {

@@ -13,14 +13,7 @@ import com.v2ray.ang.enums.AetherIpVersion
 import com.v2ray.ang.enums.AetherObfuscation
 import com.v2ray.ang.enums.AetherOpener
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherPsiphonCdnSet
-import com.v2ray.ang.enums.AetherPsiphonMode
-import com.v2ray.ang.enums.AetherPsiphonTactics
 import com.v2ray.ang.enums.AetherScanMode
-import com.v2ray.ang.enums.AetherTor
-import com.v2ray.ang.enums.AetherTorBridges
-import com.v2ray.ang.enums.AetherTorRelays
 import com.v2ray.ang.enums.AetherTransport
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.idnHost
@@ -46,11 +39,6 @@ object AetherFmt : FmtBase() {
         LISTEN_PORT_INVALID,
         LISTEN_ADDRESS_INVALID,
         LISTEN_ADDRESS_UNREACHABLE,
-        PSIPHON_NEEDS_MASQUE,
-        NEXT_PORT_TAKEN,
-        TOR_NEEDS_MASQUE,
-        TOR_PSIPHON_CONFLICT,
-        TOR_BRIDGES_MISSING,
         INVALID_COMMAND,
     }
 
@@ -78,26 +66,10 @@ object AetherFmt : FmtBase() {
         config.aetherEchDomain = queryParam["ech_domain"]?.trim()?.takeIf { config.aetherEch == true && isEchDomain(it) }
         config.aetherFingerprint = queryParam["fingerprint"]?.let { AetherFingerprint.fromString(it).type }
         config.aetherOpener = queryParam["opener"]?.let { AetherOpener.fromString(it) }?.takeUnless { it == AetherOpener.AUTO }?.type
-        // A region alone: a proxy's URL could not go with the upstream the app always gives the core.
-        config.aetherHandshakeVia = AetherCoreManager.handshakeRegionOf(queryParam["handshake_via"])
         config.aetherDns = queryParam["dns"]
         config.aetherExitLoc = queryParam["exit_loc"]
         // A setting the core would not take is left out; the profile then reaches its WireGuard hop the default way.
         config.aetherNat64 = queryParam["nat64"]?.takeIf { protocol == AetherProtocol.WG_OVER_MASQUE }?.let(::nat64Of)?.ifEmpty { null }
-        // A link from before the Aether listen port was one setting for every profile may name a port of its own, which counts no more.
-        config.aetherPsiphon = AetherPsiphon.fromString(queryParam["psiphon"]).type.takeUnless { it == AetherPsiphon.OFF.type }
-        config.aetherPsiphonMode = queryParam["psiphon_mode"]?.let { AetherPsiphonMode.fromString(it).type }
-        config.aetherPsiphonTactics = queryParam["psiphon_tactics"]?.let { AetherPsiphonTactics.fromString(it) }
-            ?.takeUnless { it == AetherPsiphonTactics.AUTO }?.type
-        config.aetherPsiphonCdnIps = queryParam["cdn_ips"]
-        config.aetherPsiphonCdnSni = queryParam["cdn_sni"]
-        config.aetherPsiphonCdnSets = queryParam["cdn_sets"]
-        config.aetherPsiphonRegion = queryParam["region"]
-        config.aetherPsiphonBundledList = if (queryParam["psiphon_bundled"] == "0") false else null
-        config.aetherTor = AetherTor.fromString(queryParam["tor"]).type.takeUnless { it == AetherTor.OFF.type }
-        config.aetherTorBridges = queryParam["tor_bridges"]?.let { AetherTorBridges.fromString(it).type }
-        config.aetherTorBridgeLines = queryParam["bridges"]?.split(';')?.joinToString("\n")
-        config.aetherTorRelays = queryParam["tor_relays"]?.let { AetherTorRelays.fromString(it).type }
         // The exit-node's, under the names the link of an ordinary profile gives its own outbound's.
         config.finalMask = queryParam["fm"]
         config.dialMode = queryParam["dialMode"]
@@ -127,8 +99,6 @@ object AetherFmt : FmtBase() {
         val overHttp2 = AetherCoreManager.masqueOverHttp2(
             protocol,
             AetherTransport.fromString(config.aetherTransport),
-            AetherTor.fromString(config.aetherTor),
-            AetherPsiphon.fromString(config.aetherPsiphon),
         )
         AetherObfuscation.fromString(config.aetherObfuscation)
             .takeUnless { it == AetherObfuscation.AUTO || overHttp2 }
@@ -148,11 +118,9 @@ object AetherFmt : FmtBase() {
                 AetherRange.parse(config.aetherFragmentDelay, AetherRange.FRAGMENT_DELAY)
                     ?.let { query["fragment_delay"] = it.toString() }
             }
-            // Only while ECH is in use, with a WARP tunnel, and only what the core would take: the resolver and the
+            // Only while ECH is in use, and only what the core would take: the resolver and the
             // domain are kept while ECH is off, as written, and a link carries what runs.
-            val warpUsed = AetherPsiphon.fromString(config.aetherPsiphon) != AetherPsiphon.ONLY &&
-                AetherTor.fromString(config.aetherTor) != AetherTor.ONLY
-            if (config.aetherEch == true && warpUsed) {
+            if (config.aetherEch == true) {
                 query["ech"] = "1"
                 config.aetherEchDns?.trim()?.takeIf { it.isNotEmpty() && isEchDns(it) }?.let { query["ech_dns"] = it }
                 config.aetherEchDomain?.trim()?.takeIf { it.isNotEmpty() && isEchDomain(it) }?.let { query["ech_domain"] = it }
@@ -164,9 +132,6 @@ object AetherFmt : FmtBase() {
             AetherOpener.fromString(config.aetherOpener).takeUnless { it == AetherOpener.AUTO || overHttp2 }
                 ?.let { query["opener"] = it.type }
         }
-        // Only where the core takes it, as the core is given it.
-        val handshakeVia = AetherCoreManager.handshakeViaOf(config)
-        handshakeVia?.let { query["handshake_via"] = it }
         if (protocol.twoHops) {
             AetherEndpoint.parse(config.aetherWiwOuter)?.let { query["outer"] = it.toString() }
             AetherEndpoint.parse(config.aetherWiwInner)?.let { query["inner"] = it.toString() }
@@ -175,32 +140,11 @@ object AetherFmt : FmtBase() {
         if (protocol == AetherProtocol.WG_OVER_MASQUE) {
             config.aetherNat64?.let(::nat64Of)?.takeIf { it.isNotEmpty() }?.let { query["nat64"] = it }
         }
-        val psiphon = AetherPsiphon.fromString(config.aetherPsiphon)
-        // The Psiphon that makes the HTTP/3 handshake takes the settings of the tunnel's own, but the exit country.
-        if (psiphon != AetherPsiphon.OFF || handshakeVia != null) {
-            if (psiphon != AetherPsiphon.OFF) query["psiphon"] = psiphon.type
-            query["psiphon_mode"] = AetherPsiphonMode.fromString(config.aetherPsiphonMode).type
-            AetherPsiphonTactics.fromString(config.aetherPsiphonTactics).takeUnless { it == AetherPsiphonTactics.AUTO }
-                ?.let { query["psiphon_tactics"] = it.type }
-            config.aetherPsiphonCdnIps?.takeIf { it.isNotBlank() }?.let { query["cdn_ips"] = it }
-            config.aetherPsiphonCdnSni?.takeIf { it.isNotBlank() }?.let { query["cdn_sni"] = it }
-            config.aetherPsiphonCdnSets?.takeIf { it.isNotBlank() }?.let { query["cdn_sets"] = it }
-            if (psiphon != AetherPsiphon.OFF) config.aetherPsiphonRegion?.takeIf { it.isNotBlank() }?.let { query["region"] = it }
-            if (config.aetherPsiphonBundledList == false) query["psiphon_bundled"] = "0"
-        }
-        val tor = AetherTor.fromString(config.aetherTor)
-        if (tor != AetherTor.OFF) {
-            query["tor"] = tor.type
-            query["tor_bridges"] = AetherTorBridges.fromString(config.aetherTorBridges).type
-            query["tor_relays"] = AetherTorRelays.fromString(config.aetherTorRelays).type
-            // Bridge lines never hold a semicolon: the core itself separates them with one.
-            bridgeLines(config.aetherTorBridgeLines).takeIf { it.isNotEmpty() }?.let { query["bridges"] = it.joinToString(";") }
-        }
         config.finalMask?.takeIf { it.isNotBlank() }?.let { query["fm"] = it }
         config.dialMode?.takeIf { it.isNotBlank() }?.let { query["dialMode"] = it }
         // tcpUserTimeout (tut), only where the core, as the link sets it up, connects out over TCP (TcpUserTimeoutRule).
         config.tcpUserTimeout?.takeIf {
-            it > 0 && AetherCoreManager.connectsOverTcp(protocol, AetherTransport.fromString(config.aetherTransport), tor, psiphon)
+            it > 0 && AetherCoreManager.connectsOverTcp(protocol, AetherTransport.fromString(config.aetherTransport))
         }?.let { query["tut"] = it.toString() }
         val endpoint = AetherEndpoint.of(config.server, config.serverPort).takeUnless { protocol.twoHops }
 
@@ -221,8 +165,6 @@ object AetherFmt : FmtBase() {
             ?: normalizeExitLoc(config)
             ?: normalizeNat64(config)
             ?: normalizeEch(config)
-            ?: normalizePsiphon(config)
-            ?: normalizeTor(config)
             ?: normalizeListenPort(config, takenPorts, listenPort)
             ?: normalizeCommand(config, takenPorts, listenPort)
 
@@ -245,15 +187,6 @@ object AetherFmt : FmtBase() {
     private fun normalizeListenPort(config: ProfileItem, takenPorts: Set<Int>, listen: Int): Problem? {
         if (!config.aetherCommand.isNullOrBlank()) return null
         if (listen in takenPorts) return Problem.LISTEN_PORT_TAKEN
-        // Psiphon inside the tunnel, Tor inside it and Tor around it each take one more port after the
-        // one the app dials, as AetherCoreManager.buildArguments hands them out.
-        val tor = AetherTor.fromString(config.aetherTor)
-        val more = listOf(
-            AetherPsiphon.fromString(config.aetherPsiphon) == AetherPsiphon.CHAIN,
-            tor == AetherTor.CHAIN,
-            tor == AetherTor.REVERSE,
-        ).count { it }
-        if ((1..more).any { listen + it in takenPorts }) return Problem.NEXT_PORT_TAKEN
         return null
     }
 
@@ -286,9 +219,7 @@ object AetherFmt : FmtBase() {
     private fun normalizeNat64(config: ProfileItem): Problem? {
         val text = config.aetherNat64?.trim().orEmpty()
         val setting = nat64Of(text)
-        val inUse = AetherProtocol.fromString(config.aetherProtocol) == AetherProtocol.WG_OVER_MASQUE &&
-            AetherPsiphon.fromString(config.aetherPsiphon) != AetherPsiphon.ONLY &&
-            AetherTor.fromString(config.aetherTor) != AetherTor.ONLY
+        val inUse = AetherProtocol.fromString(config.aetherProtocol) == AetherProtocol.WG_OVER_MASQUE
         if (inUse && setting == null) return Problem.INVALID_NAT64
         config.aetherNat64 = (setting ?: text).ifEmpty { null }
         return null
@@ -335,10 +266,7 @@ object AetherFmt : FmtBase() {
         val dns = config.aetherEchDns?.trim().orEmpty()
         val domain = config.aetherEchDomain?.trim().orEmpty()
         val ech = config.aetherEch == true
-        val inUse = ech &&
-            AetherProtocol.fromString(config.aetherProtocol).overMasque &&
-            AetherPsiphon.fromString(config.aetherPsiphon) != AetherPsiphon.ONLY &&
-            AetherTor.fromString(config.aetherTor) != AetherTor.ONLY
+        val inUse = ech && AetherProtocol.fromString(config.aetherProtocol).overMasque
         if (inUse && dns.isNotEmpty() && !isEchDns(dns)) return Problem.INVALID_ECH_DNS
         if (inUse && domain.isNotEmpty() && !isEchDomain(domain)) return Problem.INVALID_ECH_DOMAIN
         config.aetherEchDns = dns.takeUnless { it.isEmpty() || it == AppConfig.AETHER_ECH_DNS }
@@ -413,9 +341,7 @@ object AetherFmt : FmtBase() {
     private fun normalizeMasqueSni(config: ProfileItem): Problem? {
         val names = config.aetherMasqueSni?.trim().orEmpty()
         val setting = masqueSniOf(names)
-        val inUse = AetherProtocol.fromString(config.aetherProtocol).overMasque &&
-            AetherPsiphon.fromString(config.aetherPsiphon) != AetherPsiphon.ONLY &&
-            AetherTor.fromString(config.aetherTor) != AetherTor.ONLY
+        val inUse = AetherProtocol.fromString(config.aetherProtocol).overMasque
         if (inUse && names.isNotEmpty() && setting == null) return Problem.INVALID_MASQUE_SNI
         config.aetherMasqueSni = (setting ?: names).takeUnless { it.isEmpty() || it == AppConfig.AETHER_MASQUE_SNI }
         return null
@@ -457,85 +383,6 @@ object AetherFmt : FmtBase() {
         val name = value.removeSuffix(".")
         return !name.endsWith('.') && !CoreOutboundBuilder.isNetipAddress(name) && isEchDomain(name)
     }
-
-    private fun normalizePsiphon(config: ProfileItem): Problem? {
-        val psiphon = AetherPsiphon.fromString(config.aetherPsiphon)
-        // The Psiphon that makes the HTTP/3 handshake takes the settings below as well, but the exit country: it leaves
-        // from its region, which is all it is told; anything else of the setting is left out.
-        config.aetherHandshakeVia = AetherCoreManager.handshakeRegionOf(config.aetherHandshakeVia)
-        val handshakeVia = AetherCoreManager.handshakeViaOf(config) != null
-        if (psiphon == AetherPsiphon.OFF && !handshakeVia) {
-            config.aetherPsiphon = null
-            config.aetherPsiphonMode = null
-            config.aetherPsiphonTactics = null
-            config.aetherPsiphonCdnIps = null
-            config.aetherPsiphonCdnSni = null
-            config.aetherPsiphonCdnSets = null
-            config.aetherPsiphonRegion = null
-            config.aetherPsiphonBundledList = null
-            return null
-        }
-        // Psiphon carries TCP alone and WARP's WireGuard endpoints answer on UDP; the core refuses the pair. WireGuard over
-        // MASQUE goes, as its WireGuard rides inside the MASQUE tunnel.
-        if (psiphon == AetherPsiphon.REVERSE && !AetherProtocol.fromString(config.aetherProtocol).overMasque) {
-            return Problem.PSIPHON_NEEDS_MASQUE
-        }
-        config.aetherPsiphon = psiphon.type.takeUnless { psiphon == AetherPsiphon.OFF }
-        config.aetherPsiphonMode = AetherPsiphonMode.fromString(config.aetherPsiphonMode).type
-        // Automatic is the core's own choice and needs no word.
-        config.aetherPsiphonTactics = AetherPsiphonTactics.fromString(config.aetherPsiphonTactics)
-            .takeUnless { it == AetherPsiphonTactics.AUTO }?.type
-        config.aetherPsiphonCdnIps = commaList(config.aetherPsiphonCdnIps)
-        config.aetherPsiphonCdnSni = commaList(config.aetherPsiphonCdnSni)
-        config.aetherPsiphonCdnSets = AetherPsiphonCdnSet.join(AetherPsiphonCdnSet.parse(config.aetherPsiphonCdnSets))
-        config.aetherPsiphonRegion = config.aetherPsiphonRegion?.trim()?.uppercase(Locale.ROOT)
-            ?.takeUnless { it.isEmpty() || psiphon == AetherPsiphon.OFF }
-        // Stored only when it says no; yes is the default and needs no word.
-        config.aetherPsiphonBundledList = config.aetherPsiphonBundledList?.takeUnless { it }
-        return null
-    }
-
-    private fun normalizeTor(config: ProfileItem): Problem? {
-        val tor = AetherTor.fromString(config.aetherTor)
-        if (tor == AetherTor.OFF) {
-            config.aetherTor = null
-            config.aetherTorBridges = null
-            config.aetherTorBridgeLines = null
-            config.aetherTorRelays = null
-            return null
-        }
-        // Tor carries TCP alone and WARP's WireGuard endpoints answer on UDP; the core refuses the pair. WireGuard over
-        // MASQUE goes, as its WireGuard rides inside the MASQUE tunnel.
-        if (tor == AetherTor.REVERSE && !AetherProtocol.fromString(config.aetherProtocol).overMasque) {
-            return Problem.TOR_NEEDS_MASQUE
-        }
-        // Tor and Psiphon go together only nested, one inside the tunnel and the other around it: two around
-        // it the core refuses, two inside it or one alone leaves the app nothing to dial the other on.
-        val psiphon = AetherPsiphon.fromString(config.aetherPsiphon)
-        val nested = psiphon == AetherPsiphon.OFF ||
-            (tor == AetherTor.CHAIN && psiphon == AetherPsiphon.REVERSE) ||
-            (tor == AetherTor.REVERSE && psiphon == AetherPsiphon.CHAIN)
-        if (!nested) return Problem.TOR_PSIPHON_CONFLICT
-        val bridges = AetherTorBridges.fromString(config.aetherTorBridges)
-        val lines = bridgeLines(config.aetherTorBridgeLines)
-        if (bridges == AetherTorBridges.OWN && lines.isEmpty()) return Problem.TOR_BRIDGES_MISSING
-        config.aetherTor = tor.type
-        config.aetherTorBridges = bridges.type
-        config.aetherTorBridgeLines = lines.takeIf { bridges == AetherTorBridges.OWN }?.joinToString("\n")
-        config.aetherTorRelays = AetherTorRelays.fromString(config.aetherTorRelays).type
-        return null
-    }
-
-    /**
-     * The bridge lines in [text], one per line the way torrc writes them, read as the core reads a
-     * bridge file: blank lines and comments dropped, a leading Bridge keyword taken off.
-     */
-    fun bridgeLines(text: String?): List<String> =
-        text.orEmpty().lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith("#") }
-            .map { it.removePrefix("Bridge ").removePrefix("bridge ").trim() }
-            .filter { it.isNotEmpty() }
 
     /** A list as the core reads it, entries separated by commas or spaces, written back with commas alone. */
     private fun commaList(text: String?): String? =

@@ -27,14 +27,7 @@ import com.v2ray.ang.enums.AetherIpVersion
 import com.v2ray.ang.enums.AetherObfuscation
 import com.v2ray.ang.enums.AetherOpener
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherPsiphonCdnSet
-import com.v2ray.ang.enums.AetherPsiphonMode
-import com.v2ray.ang.enums.AetherPsiphonTactics
 import com.v2ray.ang.enums.AetherScanMode
-import com.v2ray.ang.enums.AetherTor
-import com.v2ray.ang.enums.AetherTorBridges
-import com.v2ray.ang.enums.AetherTorRelays
 import com.v2ray.ang.enums.AetherTransport
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.NetworkType
@@ -111,7 +104,6 @@ class ServerUiState(
     aetherObfuscation: String = AetherObfuscation.AUTO.type,
     aetherFingerprint: String = AetherFingerprint.CHROME.type,
     aetherOpener: String = AetherOpener.AUTO.type,
-    aetherHandshakeVia: String = "",
     aetherIpVersion: String = AetherIpVersion.V4.type,
     aetherWiwOuter: String = "",
     aetherWiwInner: String = "",
@@ -125,18 +117,6 @@ class ServerUiState(
     aetherDns: String = "",
     aetherExitLoc: String = "",
     aetherExitNode: String = "",
-    aetherPsiphon: String = AetherPsiphon.OFF.type,
-    aetherPsiphonMode: String = AetherPsiphonMode.AUTO.type,
-    aetherPsiphonTactics: String = AetherPsiphonTactics.AUTO.type,
-    aetherPsiphonCdnIps: String = "",
-    aetherPsiphonCdnSni: String = "",
-    aetherPsiphonCdnSets: String = "",
-    aetherPsiphonRegion: String = "",
-    aetherPsiphonBundledList: Boolean = true,
-    aetherTor: String = AetherTor.OFF.type,
-    aetherTorBridges: String = AetherTorBridges.AUTO.type,
-    aetherTorBridgeLines: String = "",
-    aetherTorRelays: String = AetherTorRelays.AUTO.type,
     aetherCommand: String = ""
 ) {
     var configType by mutableStateOf(configType)
@@ -213,7 +193,6 @@ class ServerUiState(
     var aetherObfuscation by mutableStateOf(aetherObfuscation)
     var aetherFingerprint by mutableStateOf(aetherFingerprint)
     var aetherOpener by mutableStateOf(aetherOpener)
-    var aetherHandshakeVia by mutableStateOf(aetherHandshakeVia)
     var aetherIpVersion by mutableStateOf(aetherIpVersion)
     var aetherWiwOuter by mutableStateOf(aetherWiwOuter)
     var aetherWiwInner by mutableStateOf(aetherWiwInner)
@@ -229,28 +208,6 @@ class ServerUiState(
 
     /** The name of the profile the core dials out through, see ProfileItem.aetherExitNode; blank for freedom. */
     var aetherExitNode by mutableStateOf(aetherExitNode)
-    var aetherPsiphon by mutableStateOf(aetherPsiphon)
-    var aetherPsiphonMode by mutableStateOf(aetherPsiphonMode)
-    var aetherPsiphonTactics by mutableStateOf(aetherPsiphonTactics)
-    var aetherPsiphonCdnIps by mutableStateOf(aetherPsiphonCdnIps)
-    var aetherPsiphonCdnSni by mutableStateOf(aetherPsiphonCdnSni)
-    var aetherPsiphonCdnSets by mutableStateOf(aetherPsiphonCdnSets)
-
-    /** The CDN edge lists the Psiphon fronting scan tries, as chosen; none chosen means all of them. */
-    val aetherPsiphonCdnSetChoice: Set<AetherPsiphonCdnSet>
-        get() = AetherPsiphonCdnSet.parse(aetherPsiphonCdnSets).toSet()
-
-    /** Chooses or drops one CDN edge list; the choice is kept in the order the core tries them. */
-    fun setPsiphonCdnSet(set: AetherPsiphonCdnSet, chosen: Boolean) {
-        val choice = aetherPsiphonCdnSetChoice.let { if (chosen) it + set else it - set }
-        aetherPsiphonCdnSets = AetherPsiphonCdnSet.join(choice).orEmpty()
-    }
-    var aetherPsiphonRegion by mutableStateOf(aetherPsiphonRegion)
-    var aetherPsiphonBundledList by mutableStateOf(aetherPsiphonBundledList)
-    var aetherTor by mutableStateOf(aetherTor)
-    var aetherTorBridges by mutableStateOf(aetherTorBridges)
-    var aetherTorBridgeLines by mutableStateOf(aetherTorBridgeLines)
-    var aetherTorRelays by mutableStateOf(aetherTorRelays)
     var aetherCommand by mutableStateOf(aetherCommand)
 
     /**
@@ -280,42 +237,18 @@ class ServerUiState(
             ProfileItem.create(configType).also {
                 it.aetherProtocol = aetherProtocol
                 it.aetherTransport = aetherTransport
-                it.aetherTor = aetherTor
-                it.aetherPsiphon = aetherPsiphon
                 it.aetherCommand = aetherCommand.nullIfBlank()
             }
         )
 
     /**
-     * Whether the Aether core, as the screen sets it up now, takes a region to make its HTTP/3 handshake from, see
-     * [AetherCoreManager.takesHandshakeVia]: only then does the screen show it.
-     */
-    val aetherTakesHandshakeVia: Boolean
-        get() = AetherCoreManager.takesHandshakeVia(
-            AetherProtocol.fromString(aetherProtocol),
-            AetherTransport.fromString(aetherTransport),
-            AetherTor.fromString(aetherTor),
-            AetherPsiphon.fromString(aetherPsiphon),
-        )
-
-    /**
-     * Whether the Aether core, as the screen sets it up now, runs Psiphon: in the tunnel, around it or alone, or to make
-     * its HTTP/3 handshake. Only then do the Psiphon settings count, and the screen shows them.
-     */
-    val aetherUsesPsiphon: Boolean
-        get() = AetherPsiphon.fromString(aetherPsiphon) != AetherPsiphon.OFF ||
-            aetherTakesHandshakeVia && AetherCoreManager.handshakeRegionOf(aetherHandshakeVia) != null
-
-    /**
      * PattNG: the targetStrategy of the profile as the screen sets it up now, while it stores none: an Aether
-     * profile's follows where Tor and Psiphon stand, in its settings or in the command it carries in their place, see
+     * profile's follows the command it carries in place of its settings, see
      * [CoreOutboundBuilder.defaultTargetStrategy].
      */
     val defaultTargetStrategy: String
         get() = CoreOutboundBuilder.defaultTargetStrategy(
             ProfileItem.create(configType).also {
-                it.aetherTor = aetherTor
-                it.aetherPsiphon = aetherPsiphon
                 it.aetherCommand = aetherCommand.nullIfBlank()
             }
         )
@@ -369,10 +302,6 @@ class ServerUiState(
         val isMasque = configType == EConfigType.MASQUE
         val isHysteria2 = configType == EConfigType.HYSTERIA2
         val isAether = configType == EConfigType.AETHER
-        val isPsiphon = isAether && aetherPsiphon != AetherPsiphon.OFF.type
-        // The Psiphon that makes the HTTP/3 handshake takes Psiphon's settings as well, but the exit country.
-        val usesPsiphon = isAether && aetherUsesPsiphon
-        val isTor = isAether && aetherTor != AetherTor.OFF.type
         val isXdrive = network == NetworkType.XDRIVE.type
 
         val profile = initialConfig.copy(
@@ -457,7 +386,6 @@ class ServerUiState(
             aetherObfuscation = if (isAether) aetherObfuscation else null,
             aetherFingerprint = if (isAether) aetherFingerprint else null,
             aetherOpener = if (isAether) aetherOpener.takeUnless { it == AetherOpener.AUTO.type } else null,
-            aetherHandshakeVia = if (isAether) aetherHandshakeVia.nullIfBlank() else null,
             aetherIpVersion = if (isAether) aetherIpVersion else null,
             aetherWiwOuter = if (isAether) aetherWiwOuter.nullIfBlank() else null,
             aetherWiwInner = if (isAether) aetherWiwInner.nullIfBlank() else null,
@@ -472,18 +400,6 @@ class ServerUiState(
             aetherDns = if (isAether) aetherDns.nullIfBlank() else null,
             aetherExitLoc = if (isAether) aetherExitLoc.nullIfBlank() else null,
             aetherExitNode = if (isAether) aetherExitNode.nullIfBlank() else null,
-            aetherPsiphon = if (isPsiphon) aetherPsiphon else null,
-            aetherPsiphonMode = if (usesPsiphon) aetherPsiphonMode else null,
-            aetherPsiphonTactics = if (usesPsiphon) aetherPsiphonTactics.takeUnless { it == AetherPsiphonTactics.AUTO.type } else null,
-            aetherPsiphonCdnIps = if (usesPsiphon) aetherPsiphonCdnIps.nullIfBlank() else null,
-            aetherPsiphonCdnSni = if (usesPsiphon) aetherPsiphonCdnSni.nullIfBlank() else null,
-            aetherPsiphonCdnSets = if (usesPsiphon) aetherPsiphonCdnSets.nullIfBlank() else null,
-            aetherPsiphonRegion = if (isPsiphon) aetherPsiphonRegion.nullIfBlank() else null,
-            aetherPsiphonBundledList = if (usesPsiphon && !aetherPsiphonBundledList) false else null,
-            aetherTor = if (isTor) aetherTor else null,
-            aetherTorBridges = if (isTor) aetherTorBridges else null,
-            aetherTorBridgeLines = if (isTor) aetherTorBridgeLines.nullIfBlank() else null,
-            aetherTorRelays = if (isTor) aetherTorRelays else null,
             aetherCommand = null,
         )
         // A command that says what the settings say is no command of its own: the profile follows the settings.
@@ -495,8 +411,7 @@ class ServerUiState(
         } else {
             profile.copy(aetherCommand = command)
         }
-        // The profile's default is stored as none, so that the profile follows it, as Tor and Psiphon move it; anything
-        // else as it is.
+        // The profile's default is stored as none, so that the profile follows it; anything else as it is.
         return built.copy(targetStrategy = targetStrategy.takeUnless { it.isBlank() || it == CoreOutboundBuilder.defaultTargetStrategy(built) })
     }
 
@@ -576,7 +491,6 @@ class ServerUiState(
                 aetherObfuscation = AetherObfuscation.fromString(initialConfig.aetherObfuscation).type,
                 aetherFingerprint = AetherFingerprint.fromString(initialConfig.aetherFingerprint).type,
                 aetherOpener = AetherOpener.fromString(initialConfig.aetherOpener).type,
-                aetherHandshakeVia = initialConfig.aetherHandshakeVia ?: "",
                 aetherIpVersion = AetherIpVersion.fromString(initialConfig.aetherIpVersion).type,
                 aetherWiwOuter = initialConfig.aetherWiwOuter ?: "",
                 aetherWiwInner = initialConfig.aetherWiwInner ?: "",
@@ -591,18 +505,6 @@ class ServerUiState(
                 aetherDns = initialConfig.aetherDns ?: "",
                 aetherExitLoc = initialConfig.aetherExitLoc ?: "",
                 aetherExitNode = initialConfig.aetherExitNode ?: "",
-                aetherPsiphon = AetherPsiphon.fromString(initialConfig.aetherPsiphon).type,
-                aetherPsiphonMode = AetherPsiphonMode.fromString(initialConfig.aetherPsiphonMode).type,
-                aetherPsiphonTactics = AetherPsiphonTactics.fromString(initialConfig.aetherPsiphonTactics).type,
-                aetherPsiphonCdnIps = initialConfig.aetherPsiphonCdnIps ?: "",
-                aetherPsiphonCdnSni = initialConfig.aetherPsiphonCdnSni ?: "",
-                aetherPsiphonCdnSets = initialConfig.aetherPsiphonCdnSets ?: "",
-                aetherPsiphonRegion = initialConfig.aetherPsiphonRegion ?: "",
-                aetherPsiphonBundledList = initialConfig.aetherPsiphonBundledList != false,
-                aetherTor = AetherTor.fromString(initialConfig.aetherTor).type,
-                aetherTorBridges = AetherTorBridges.fromString(initialConfig.aetherTorBridges).type,
-                aetherTorBridgeLines = initialConfig.aetherTorBridgeLines ?: "",
-                aetherTorRelays = AetherTorRelays.fromString(initialConfig.aetherTorRelays).type,
                 aetherCommand = initialConfig.aetherCommand ?: ""
             )
 

@@ -132,7 +132,7 @@ internal fun serverProtocolDescription(
     if (profile.configType.isComplexType()) return profile.configType.name
     val parts = mutableListOf(profile.configType.name)
     if (profile.configType == EConfigType.AETHER) {
-        // The tunnel from the outside in, so a profile that runs Psiphon or Tor alone is not named after a WARP protocol it never opens.
+        // The tunnel as the profile names it.
         parts.add(AetherCore.of(profile).path(aetherProtocolLabel).joinToString(" → "))
     }
     profile.network?.let { network ->

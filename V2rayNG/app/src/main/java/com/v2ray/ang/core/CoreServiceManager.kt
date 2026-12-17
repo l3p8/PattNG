@@ -217,7 +217,7 @@ object CoreServiceManager {
         cancelAetherWarmUp()
         // Starting a configuration ends the config tests, whatever the configuration: that is what a start
         // means to the user, and the tests spawn Aether cores of their own, which a session's core must not
-        // come up beside, on the same key or with Psiphon on the same datastore. The same goes for the test
+        // come up beside, on the same key. The same goes for the test
         // phase of subscription updates, whose downloads go on. A reload keeps the session's place and
         // leaves the tests alone.
         if (!isReload) {

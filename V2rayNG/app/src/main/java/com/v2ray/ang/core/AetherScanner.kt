@@ -35,16 +35,14 @@ object AetherScanner {
         onOutput: (String) -> Unit = {},
     ): AetherScanResult? {
         val protocol = AetherProtocol.fromString(profile.aetherProtocol)
-        val port = withContext(Dispatchers.IO) { AetherCoreManager.scanPort(profile) }
         return AetherCoreManager.runUntil(
             context = context,
-            arguments = AetherCoreManager.buildArguments(profile, port, scan = true),
+            arguments = AetherCoreManager.buildArguments(profile, 0, scan = true),
             exit = AetherExit.of(profile),
             timeoutMs = SCAN_TIMEOUT_MS,
             source = "aether-scan",
             onOutput = onOutput,
-            // Through the Psiphon that makes the handshake, the exit rule holds at its region unless the profile names one.
-            match = matcher(protocol, exitRuled = !profile.aetherExitLoc.isNullOrBlank() || AetherCoreManager.handshakeViaOf(profile) != null),
+            match = matcher(protocol, exitRuled = !profile.aetherExitLoc.isNullOrBlank()),
         )
     }
 

@@ -8,8 +8,6 @@ import com.v2ray.ang.dto.ByName
 import com.v2ray.ang.dto.V2rayConfig
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherTor
 import com.v2ray.ang.enums.AetherTransport
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.nullIfBlank
@@ -29,10 +27,7 @@ import java.security.MessageDigest
  */
 data class AetherCore(val arguments: List<String>, val exit: AetherExit = AetherExit.PLAIN) {
 
-    /**
-     * The loopback port the app dials: Psiphon's or Tor's listener when one of them runs inside the
-     * tunnel and is what the app reaches, the core's own listener otherwise.
-     */
+    /** The loopback port the app dials: the core's own listener. */
     val port: Int get() = AetherCoreManager.listenerPortOf(arguments) ?: AetherCoreManager.socksPort
 
     /**
@@ -45,8 +40,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
     /**
      * The first port two of the listeners the core holds at one time share, as a command written by hand may name;
      * null when each has a port of its own. The core would bind one of them and fail on the other. Ports are told
-     * apart by number, as everywhere else in the app. PattNG: Tor or Psiphon alone lets the core's own HTTP proxy go
-     * before that carrier's is bound, so those two may share a port, see [listenerGroups].
+     * apart by number, as everywhere else in the app.
      */
     val sharedPort: Int?
         get() = listenerGroups.firstNotNullOfOrNull { group ->
@@ -57,8 +51,8 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
     /**
      * PattNG: the first option of a listener the core binds whose address the core does not take; null when it takes
      * each. The core reads each as an IP address and a port, and where it cannot read one it quietly listens on its
-     * default, for its own, Tor's or Psiphon's listener, or not at all, for an HTTP proxy, while the app would go by the
-     * address written (aether lib.rs, tor.rs and psiphon.rs). A blank address, or "off", turns an HTTP proxy off. A
+     * default, for its own listener, or not at all, for an HTTP proxy, while the app would go by the
+     * address written (aether lib.rs). A blank address, or "off", turns an HTTP proxy off. A
      * message names the option, not the address, which is free text the log must not carry.
      */
     val invalidListener: String?
@@ -68,15 +62,15 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
     /**
-     * PattNG: the option of the listener the app dials, see [AetherCoreManager.listenerFlagOf], when the core takes its
-     * address but the app does not reach it there; null when it does, or when the command names none and the app gives it
-     * one. The app dials the core on 127.0.0.1 (the Xray outbound, the readiness probe, the port checks), which a listener
-     * on 0.0.0.0 or :: answers as well, see [AetherCoreManager.reachesLoopback], but one on 127.0.0.2, ::1 or a network's
-     * address does not: the session would stay connecting.
+     * PattNG: the option of the listener the app dials when the core takes its address but the app does not reach it
+     * there; null when it does, or when the command names none and the app gives it one. The app dials the core on
+     * 127.0.0.1 (the Xray outbound, the readiness probe, the port checks), which a listener on 0.0.0.0 or :: answers as
+     * well, see [AetherCoreManager.reachesLoopback], but one on 127.0.0.2, ::1 or a network's address does not: the
+     * session would stay connecting.
      */
     val unreachableListener: String?
         get() {
-            val flag = AetherCoreManager.listenerFlagOf(arguments)
+            val flag = "--bind"
             val address = AetherCoreManager.listenerAddressAfter(arguments, flag) ?: return null
             if (!AetherCoreManager.isSocketAddress(address)) return null
             return flag.takeUnless { AetherCoreManager.reachesLoopback(address.substringBeforeLast(':')) }
@@ -85,7 +79,6 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
     /**
      * The ports of [listeners], in their order, but 0, which asks for any port: the port the arguments name, or the
      * core's default for a listener they leave out, see [AetherCoreManager.defaultListenerPorts]. A command written by
-     * hand that names only Tor's listener still has the core's own on 1819.
      */
     private fun portsOf(listeners: List<String>): List<Int> =
         listeners.mapNotNull { flag ->
@@ -100,42 +93,10 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         }
 
     /**
-     * The listener options the core binds as [arguments] run it, in the groups it holds at one time: its own and its
-     * HTTP proxy always, Tor's listener with Tor inside or around the tunnel and Tor's HTTP proxy with Tor run in any
-     * way, and the same for Psiphon, all of them for the whole run. An option of a mode that does not run binds nothing
-     * (aether lib.rs, tor.rs and psiphon.rs). Tor or Psiphon alone, see [AetherCoreManager.aloneOf]: the core binds its
-     * own listener and its own HTTP proxy as it starts, then lets that HTTP proxy go and serves its own listener with
-     * Tor or Psiphon, which binds that carrier's HTTP proxy (lib.rs, Listeners::bind and into_socks). PattNG: a
-     * registration of keys serves no proxy of its own, and binds only the listeners of a carrier around the tunnel,
-     * which carries its requests: that carrier's own and its HTTP proxy (lib.rs, register_identities; tor.rs and
-     * psiphon.rs, start_reverse).
+     * The listener options the core binds as [arguments] run it: its own and its HTTP proxy, for the whole run.
      */
     private val listenerGroups: List<List<String>>
-        get() {
-            val tor = AetherCoreManager.torModeOf(arguments)
-            val psiphon = AetherCoreManager.psiphonModeOf(arguments)
-            if (AetherKeys.REGISTER in arguments) {
-                return listOf(
-                    LISTENERS.filter { flag ->
-                        (tor == AetherTor.REVERSE && (flag == AetherCoreManager.TOR_BIND || flag == AetherCoreManager.TOR_HTTP)) ||
-                            (psiphon == AetherPsiphon.REVERSE && (flag == AetherCoreManager.PSIPHON_BIND || flag == AetherCoreManager.PSIPHON_HTTP))
-                    }
-                )
-            }
-            if (AetherCoreManager.aloneOf(arguments) != null) {
-                val aloneHttp = if (tor == AetherTor.ONLY) AetherCoreManager.TOR_HTTP else AetherCoreManager.PSIPHON_HTTP
-                return listOf(listOf("--bind", AetherCoreManager.HTTP_PROXY), listOf("--bind", aloneHttp))
-            }
-            return listOf(LISTENERS.filter { flag ->
-                when (flag) {
-                    AetherCoreManager.TOR_BIND -> tor == AetherTor.CHAIN || tor == AetherTor.REVERSE
-                    AetherCoreManager.TOR_HTTP -> tor != AetherTor.OFF
-                    AetherCoreManager.PSIPHON_BIND -> psiphon == AetherPsiphon.CHAIN || psiphon == AetherPsiphon.REVERSE
-                    AetherCoreManager.PSIPHON_HTTP -> psiphon != AetherPsiphon.OFF
-                    else -> true
-                }
-            })
-        }
+        get() = listOf(LISTENERS)
 
     /** The protocol, which tells whose identity files the core uses. */
     val protocol: AetherProtocol get() = AetherCoreManager.protocolOf(arguments)
@@ -169,20 +130,13 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         const val COMMAND_NAME = "aether"
 
         /**
-         * The listeners a core may be told to bind: the core's own, Tor's, Psiphon's, and the HTTP proxies a command
-         * written by hand may open beside them.
+         * The listeners a core may be told to bind: the core's own, and the HTTP proxy a command written by hand may
+         * open beside it.
          */
-        private val LISTENERS = listOf(
-            "--bind",
-            AetherCoreManager.TOR_BIND,
-            AetherCoreManager.PSIPHON_BIND,
-            AetherCoreManager.HTTP_PROXY,
-            AetherCoreManager.TOR_HTTP,
-            AetherCoreManager.PSIPHON_HTTP,
-        )
+        private val LISTENERS = listOf("--bind", AetherCoreManager.HTTP_PROXY)
 
         /** PattNG: the HTTP proxies among [LISTENERS], which a blank address or "off" turns off. */
-        private val HTTP_LISTENERS = setOf(AetherCoreManager.HTTP_PROXY, AetherCoreManager.TOR_HTTP, AetherCoreManager.PSIPHON_HTTP)
+        private val HTTP_LISTENERS = setOf(AetherCoreManager.HTTP_PROXY)
 
         /**
          * The core of [profile]: the command line it carries, or its settings as arguments on
@@ -212,8 +166,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
          */
         fun ofCommand(command: String, listenPort: Int = AetherCoreManager.socksPort): AetherCore? {
             val arguments = readableArguments(command) ?: return null
-            val listener = AetherCoreManager.listenerFlagOf(arguments)
-            if (listener !in arguments) return AetherCore(AetherCoreManager.withListener(arguments, listener, listenPort))
+            if ("--bind" !in arguments) return AetherCore(AetherCoreManager.withListener(arguments, "--bind", listenPort))
             return AetherCore(arguments)
         }
 
@@ -224,22 +177,7 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
         private fun readableArguments(command: String): List<String>? {
             val arguments = argumentsOf(command)
             if (arguments.isEmpty()) return null
-            val listener = AetherCoreManager.listenerFlagOf(arguments)
-            return arguments.takeIf { listener !in arguments || AetherCoreManager.portAfter(arguments, listener) != null }
-        }
-
-        /**
-         * PattNG: whether what the app sends through the core of [profile] leaves it through WARP, rather than through
-         * Tor or Psiphon, see [AetherCoreManager.leavesThroughWarp]: as the command line the profile carries says, or
-         * else, as for [of], as its settings say.
-         */
-        fun leavesThroughWarp(profile: ProfileItem): Boolean {
-            val arguments = profile.aetherCommand?.takeIf { it.isNotBlank() }?.let(::readableArguments)
-            return if (arguments != null) {
-                AetherCoreManager.leavesThroughWarp(arguments)
-            } else {
-                AetherCoreManager.leavesThroughWarp(AetherTor.fromString(profile.aetherTor), AetherPsiphon.fromString(profile.aetherPsiphon))
-            }
+            return arguments.takeIf { "--bind" !in arguments || AetherCoreManager.portAfter(arguments, "--bind") != null }
         }
 
         /**
@@ -254,8 +192,6 @@ data class AetherCore(val arguments: List<String>, val exit: AetherExit = Aether
                 AetherCoreManager.connectsOverTcp(
                     AetherProtocol.fromString(profile.aetherProtocol),
                     AetherTransport.fromString(profile.aetherTransport),
-                    AetherTor.fromString(profile.aetherTor),
-                    AetherPsiphon.fromString(profile.aetherPsiphon),
                 )
             }
         }

@@ -61,12 +61,6 @@ import com.v2ray.ang.core.AetherExit
 import com.v2ray.ang.core.AetherScanResult
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherPsiphonCdnSet
-import com.v2ray.ang.enums.AetherPsiphonMode
-import com.v2ray.ang.enums.AetherTor
-import com.v2ray.ang.enums.AetherTorBridges
-import com.v2ray.ang.enums.AetherTorRelays
 import com.v2ray.ang.enums.AetherTransport
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.toast
@@ -117,9 +111,6 @@ class ServerAetherActivity : BaseServerActivity() {
             configType = serverConfigType
         }
         val isCoreAvailable by aetherViewModel.isCoreAvailable.collectAsStateWithLifecycle()
-        val isPsiphonAvailable by aetherViewModel.isPsiphonAvailable.collectAsStateWithLifecycle()
-        val psiphonRegions by aetherViewModel.psiphonRegions.collectAsStateWithLifecycle()
-        val isTorTransportsAvailable by aetherViewModel.isTorTransportsAvailable.collectAsStateWithLifecycle()
         val scanState by aetherViewModel.scanState.collectAsStateWithLifecycle()
         val session by aetherViewModel.session.collectAsStateWithLifecycle()
         val log by aetherViewModel.log.collectAsStateWithLifecycle()
@@ -130,20 +121,11 @@ class ServerAetherActivity : BaseServerActivity() {
         var showOther by rememberSaveable { mutableStateOf(uiState.hasOtherAetherSettings) }
         val isScanning = scanState == AetherScanState.Scanning
         val isBusy = isScanning
-        // What Psiphon has learned is shared by every Aether profile, so a live session on any of them keeps it.
-        // Only the daemon-side evidence counts: a running non-Aether profile leaves it open.
-        val sessionLive = session != null
-
         val protocol = AetherProtocol.fromString(uiState.aetherProtocol)
-        val psiphon = AetherPsiphon.fromString(uiState.aetherPsiphon)
-        val psiphonMode = AetherPsiphonMode.fromString(uiState.aetherPsiphonMode)
-        val tor = AetherTor.fromString(uiState.aetherTor)
-        val torBridges = AetherTorBridges.fromString(uiState.aetherTorBridges)
-        // With Psiphon or Tor alone there is no WARP tunnel, and nothing about one to set.
-        val warpUsed = psiphon != AetherPsiphon.ONLY && tor != AetherTor.ONLY
-        // Obfuscation shapes the UDP of WireGuard and HTTP/3 alone; MASQUE over HTTP/2, chosen or forced by a carrier
-        // around the tunnel, takes none.
-        val overHttp2 = AetherCoreManager.masqueOverHttp2(protocol, AetherTransport.fromString(uiState.aetherTransport), tor, psiphon)
+        // A WARP tunnel always runs now: nothing is chained around it or stands in its place.
+        val warpUsed = true
+        // Obfuscation shapes the UDP of WireGuard and HTTP/3 alone; MASQUE over HTTP/2 takes none.
+        val overHttp2 = AetherCoreManager.masqueOverHttp2(protocol, AetherTransport.fromString(uiState.aetherTransport))
         val usesHttp2 = protocol.overMasque &&
             AetherTransport.fromString(uiState.aetherTransport) == AetherTransport.HTTP2
         // A scan opens a second tunnel on this protocol's key; a live session on that key must not be disturbed.
@@ -338,186 +320,6 @@ class ServerAetherActivity : BaseServerActivity() {
                 { uiState.dialMode = it },
                 enabled = freedom
             )
-            AetherDropdownField(
-                label = R.string.aether_lab_psiphon,
-                value = uiState.aetherPsiphon,
-                entries = R.array.aether_psiphon_entries,
-                values = R.array.aether_psiphon_values,
-                enabled = !isBusy,
-                onValueChange = { uiState.aetherPsiphon = it }
-            )
-            // The HTTP/3 handshake made through Psiphon in a region abroad, then handed over to this line; the Psiphon
-            // settings below are that Psiphon's as well, but the exit country.
-            if (uiState.aetherTakesHandshakeVia) {
-                AetherRegionField(
-                    value = uiState.aetherHandshakeVia,
-                    regions = psiphonRegions,
-                    label = R.string.aether_lab_handshake_via,
-                    none = R.string.aether_handshake_via_off,
-                    supportingText = stringResource(R.string.aether_hint_handshake_via),
-                    onValueChange = { uiState.aetherHandshakeVia = it }
-                )
-            }
-            if (uiState.aetherUsesPsiphon) {
-                if (!isPsiphonAvailable) {
-                    Text(
-                        text = stringResource(R.string.aether_psiphon_unavailable),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                AetherDropdownField(
-                    label = R.string.aether_lab_psiphon_mode,
-                    value = uiState.aetherPsiphonMode,
-                    entries = R.array.aether_psiphon_mode_entries,
-                    values = R.array.aether_psiphon_mode_values,
-                    onValueChange = { uiState.aetherPsiphonMode = it }
-                )
-                AetherDropdownField(
-                    label = R.string.aether_lab_psiphon_tactics,
-                    value = uiState.aetherPsiphonTactics,
-                    entries = R.array.aether_psiphon_tactics_entries,
-                    values = R.array.aether_psiphon_tactics_values,
-                    supportingText = stringResource(R.string.aether_hint_psiphon_tactics),
-                    onValueChange = { uiState.aetherPsiphonTactics = it }
-                )
-                // The CDN lists feed the fronted transports alone, which the direct shape never uses; the
-                // server names count only beside an IP list of one's own, since the built-in list comes whole.
-                if (psiphonMode != AetherPsiphonMode.DIRECT) {
-                    FormTextField(
-                        stringResource(R.string.aether_lab_psiphon_cdn_ips),
-                        uiState.aetherPsiphonCdnIps,
-                        { uiState.aetherPsiphonCdnIps = it },
-                        placeholder = stringResource(R.string.aether_hint_psiphon_list)
-                    )
-                    if (uiState.aetherPsiphonCdnIps.isNotBlank()) {
-                        FormTextField(
-                            stringResource(R.string.aether_lab_psiphon_cdn_sni),
-                            uiState.aetherPsiphonCdnSni,
-                            { uiState.aetherPsiphonCdnSni = it },
-                            placeholder = stringResource(R.string.aether_hint_psiphon_list)
-                        )
-                    }
-                    // Which of the edge lists built into Psiphon the fronting scan tries. Nine of them, so they stay
-                    // folded behind a line that names the choice, and open by themselves only when a choice was made.
-                    val cdnSetLabels = stringArrayResource(R.array.aether_psiphon_cdn_set_entries)
-                    val chosenSets = uiState.aetherPsiphonCdnSetChoice
-                    var showCdnSets by rememberSaveable { mutableStateOf(chosenSets.isNotEmpty()) }
-                    CollapsiblePreferenceGroupHeader(
-                        title = stringResource(R.string.aether_lab_psiphon_cdn_sets),
-                        expanded = showCdnSets,
-                        onExpandedChange = { showCdnSets = it }
-                    )
-                    Text(
-                        text = if (chosenSets.isEmpty()) {
-                            stringResource(R.string.aether_psiphon_cdn_sets_all)
-                        } else {
-                            AetherPsiphonCdnSet.entries.filter { it in chosenSets }.joinToString(", ") { set -> cdnSetLabels.getOrElse(set.ordinal) { _ -> set.type } }
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                    if (showCdnSets) {
-                        Text(
-                            text = stringResource(R.string.aether_hint_psiphon_cdn_sets),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp)
-                        )
-                        AetherPsiphonCdnSet.entries.forEach { set ->
-                            val chosen = set in chosenSets
-                            // One node per row: the row toggles, the box only shows.
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .toggleable(value = chosen, role = Role.Checkbox, onValueChange = { uiState.setPsiphonCdnSet(set, it) })
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Checkbox(checked = chosen, onCheckedChange = null)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(text = cdnSetLabels.getOrElse(set.ordinal) { _ -> set.type }, style = MaterialTheme.typography.bodyMedium)
-                            }
-                        }
-                    }
-                }
-                // The Psiphon of the handshake leaves from its own region.
-                if (psiphon != AetherPsiphon.OFF) {
-                    AetherRegionField(
-                        value = uiState.aetherPsiphonRegion,
-                        regions = psiphonRegions,
-                        onValueChange = { uiState.aetherPsiphonRegion = it }
-                    )
-                }
-                SettingsSwitchItem(
-                    title = stringResource(R.string.aether_lab_psiphon_bundled_list),
-                    summary = stringResource(R.string.aether_hint_psiphon_bundled_list),
-                    checked = uiState.aetherPsiphonBundledList,
-                    onCheckedChange = { uiState.aetherPsiphonBundledList = it }
-                )
-                // What Psiphon has learned is shared by every profile, like the WARP key, and goes only while no session runs on it.
-                OutlinedButton(
-                    onClick = aetherViewModel::clearPsiphonData,
-                    enabled = isCoreAvailable && !isBusy && !sessionLive,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                ) {
-                    Text(stringResource(R.string.aether_action_clear_psiphon))
-                }
-                Text(
-                    text = stringResource(R.string.aether_hint_clear_psiphon),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-            AetherDropdownField(
-                label = R.string.aether_lab_tor,
-                value = uiState.aetherTor,
-                entries = R.array.aether_tor_entries,
-                values = R.array.aether_tor_values,
-                enabled = !isBusy,
-                onValueChange = { uiState.aetherTor = it }
-            )
-            if (tor != AetherTor.OFF) {
-                // Inside the tunnel Tor is never blocked and asks for no bridges unless told to; around it or
-                // alone it has to reach Tor first, and where Tor is blocked that takes the transport program.
-                val bridgesUsed = torBridges != AetherTorBridges.NEVER && !(tor == AetherTor.CHAIN && torBridges == AetherTorBridges.AUTO)
-                if (bridgesUsed && !isTorTransportsAvailable) {
-                    Text(
-                        text = stringResource(R.string.aether_tor_transports_unavailable),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                }
-                AetherDropdownField(
-                    label = R.string.aether_lab_tor_bridges,
-                    value = uiState.aetherTorBridges,
-                    entries = R.array.aether_tor_bridges_entries,
-                    values = R.array.aether_tor_bridges_values,
-                    onValueChange = { uiState.aetherTorBridges = it }
-                )
-                if (torBridges == AetherTorBridges.AUTO || torBridges == AetherTorBridges.FIRST) {
-                    AetherDropdownField(
-                        label = R.string.aether_lab_tor_relays,
-                        value = uiState.aetherTorRelays,
-                        entries = R.array.aether_tor_relays_entries,
-                        values = R.array.aether_tor_relays_values,
-                        onValueChange = { uiState.aetherTorRelays = it }
-                    )
-                }
-                if (torBridges == AetherTorBridges.OWN) {
-                    FormTextField(
-                        stringResource(R.string.aether_lab_tor_bridge_lines),
-                        uiState.aetherTorBridgeLines,
-                        { uiState.aetherTorBridgeLines = it },
-                        placeholder = stringResource(R.string.aether_hint_tor_bridge_lines),
-                        maxLines = 6
-                    )
-                }
-            }
             if (warpUsed) {
                 if (protocol.twoHops) {
                     FormTextField(
@@ -794,36 +596,6 @@ private fun AetherDropdownField(
     )
 }
 
-/**
- * The exit country Psiphon is asked for: any, or one of those the app's server list offers, named
- * in the app's language. A country the profile holds that the list does not offer stays on offer
- * too, so that a shared profile keeps its choice. [label] names the field and [none] the blank
- * choice, which the region the HTTP/3 handshake is made from has as well.
- */
-@Composable
-private fun AetherRegionField(
-    value: String,
-    regions: List<String>,
-    @StringRes label: Int = R.string.aether_lab_psiphon_region,
-    @StringRes none: Int = R.string.aether_psiphon_region_any,
-    supportingText: String? = null,
-    onValueChange: (String) -> Unit,
-) {
-    val locale = LocalConfiguration.current.locales[0]
-    val any = stringResource(none)
-    val current = value.trim().uppercase(Locale.ROOT)
-    fun nameOf(code: String): String =
-        runCatching { Locale.Builder().setRegion(code).build().getDisplayCountry(locale) }.getOrNull()?.takeIf { it.isNotBlank() } ?: code
-    val codes = (regions + listOfNotNull(current.takeIf { it.isNotEmpty() })).distinct().sortedBy { nameOf(it) }
-    val labels = codes.map { code -> "${nameOf(code)} ($code)" }
-    FormDropdownField(
-        label = stringResource(label),
-        value = codes.indexOf(current).takeIf { it >= 0 }?.let { labels[it] } ?: any,
-        options = listOf(any) + labels,
-        onValueChange = { picked -> onValueChange(if (picked == any) "" else codes.getOrNull(labels.indexOf(picked)).orEmpty()) },
-        supportingText = supportingText
-    )
-}
 
 /**
  * Says that a WARP key is missing and offers to get it first, on the WARP keys page, or to go on as [anywayText] says.

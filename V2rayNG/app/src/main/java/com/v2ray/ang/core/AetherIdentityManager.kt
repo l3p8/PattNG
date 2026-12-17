@@ -4,8 +4,6 @@ import android.content.Context
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.enums.AetherKeyKind
 import com.v2ray.ang.enums.AetherProtocol
-import com.v2ray.ang.enums.AetherPsiphon
-import com.v2ray.ang.enums.AetherTor
 import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -81,12 +79,6 @@ object AetherIdentityManager {
      * a key is saved only once WARP is enabled on it.
      */
     private const val RENEW_TIMEOUT_MS = 4 * 60_000L
-
-    /**
-     * A renewal through Tor or Psiphon, which a command written by hand may ask for, waits for the
-     * carrier to come up first, which takes what a scan may take.
-     */
-    private const val RENEW_THROUGH_CARRIER_TIMEOUT_MS = 10 * 60_000L
 
     private const val SOURCE = "aether-key"
 
@@ -174,7 +166,7 @@ object AetherIdentityManager {
         context = context,
         arguments = AetherCoreManager.withInfoLines(arguments),
         exit = exit,
-        timeoutMs = if (AetherCoreManager.reachesWarpThroughCarrier(arguments)) RENEW_THROUGH_CARRIER_TIMEOUT_MS else RENEW_TIMEOUT_MS,
+        timeoutMs = RENEW_TIMEOUT_MS,
         source = SOURCE,
         onOutput = onOutput,
         keysDir = renewalDir,
@@ -223,14 +215,10 @@ object AetherIdentityManager {
 
     /**
      * The key files a core on [arguments] needs, which the WARP keys page gets: those of the protocol they run, read
-     * as the core reads it, and none when they run Psiphon or Tor alone, with no WARP tunnel.
+     * as the core reads it.
      */
     fun filesNeededBy(arguments: List<String>): List<String> =
-        if (AetherCoreManager.psiphonModeOf(arguments) == AetherPsiphon.ONLY || AetherCoreManager.torModeOf(arguments) == AetherTor.ONLY) {
-            emptyList()
-        } else {
-            filesOf(AetherCoreManager.protocolOf(arguments))
-        }
+        filesOf(AetherCoreManager.protocolOf(arguments))
 
     /** Which of [files] the identity folder lacks: not there, or not readable as a key. */
     suspend fun missing(context: Context, files: List<String>): List<String> =

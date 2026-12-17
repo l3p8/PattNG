@@ -197,8 +197,7 @@ object AetherDelayTester {
             onOutput = {},
             configuration = configuration,
         ) { output ->
-            val needsWord = AetherCoreManager.readyNeedsWord(arguments) && AetherCoreManager.showsInfo(arguments)
-            if (!awaitListening(port, output, deadline, needsWord)) {
+            if (!awaitListening(port, output, deadline)) {
                 LogUtil.w(AppConfig.TAG, "AetherTest: the tunnel did not come up, guid=$guid")
                 return@withProcess -1L
             }
@@ -209,18 +208,15 @@ object AetherDelayTester {
     }
 
     /**
-     * Waits until the listener on [port] answers, and, with [needsWord], until the core has also
-     * written its word that the listener carries traffic; false when the core ends or [deadline] passes.
+     * Waits until the listener on [port] answers; false when the core ends or [deadline] passes.
      */
-    internal suspend fun awaitListening(port: Int, output: ReceiveChannel<String>, deadline: Long, needsWord: Boolean = false): Boolean {
-        var wordSeen = !needsWord
+    internal suspend fun awaitListening(port: Int, output: ReceiveChannel<String>, deadline: Long): Boolean {
         while (System.nanoTime() < deadline) {
             while (true) {
-                val line = output.tryReceive().getOrNull() ?: break
-                if (!wordSeen && AetherCoreManager.isReadyWord(line)) wordSeen = true
+                if (output.tryReceive().getOrNull() == null) break
             }
             if (output.isClosedForReceive) return false
-            if (wordSeen && withContext(Dispatchers.IO) { AetherCoreManager.answersSocks(port) }) return true
+            if (withContext(Dispatchers.IO) { AetherCoreManager.answersSocks(port) }) return true
             delay(POLL_INTERVAL_MS)
         }
         return false

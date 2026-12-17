@@ -124,11 +124,6 @@ data class ProfileItem(
     /** What the core sends ahead of every HTTP/3 handshake, an AetherOpener type; null means the core's auto. */
     var aetherOpener: String? = null,
 
-    /**
-     * The Psiphon region the HTTP/3 handshake of the tunnel is made from, the core's --handshake-via: the connection then
-     * moves over to this line, and the tunnel leaves WARP there. Null means the handshake is made on this line.
-     */
-    var aetherHandshakeVia: String? = null,
     var aetherIpVersion: String? = null,
     var aetherWiwOuter: String? = null,
     var aetherWiwInner: String? = null,
@@ -171,32 +166,6 @@ data class ProfileItem(
      * it keep it as they were stored.
      */
     var aetherListenPort: String? = null,
-
-    /** Where Psiphon stands in the tunnel, an AetherPsiphon type; null means it is not used. */
-    var aetherPsiphon: String? = null,
-    var aetherPsiphonMode: String? = null,
-
-    /** Whether Psiphon fetches its tactics, an AetherPsiphonTactics type; null means as the core decides. */
-    var aetherPsiphonTactics: String? = null,
-    var aetherPsiphonCdnIps: String? = null,
-    var aetherPsiphonCdnSni: String? = null,
-    /** Which of the CDN edge lists built into Psiphon the fronting scan tries, AetherPsiphonCdnSet types comma separated; null means all. */
-    var aetherPsiphonCdnSets: String? = null,
-    var aetherPsiphonRegion: String? = null,
-    /** Whether Psiphon starts from the server list the app bundles; null means yes, false means it fetches a fresh list first. */
-    var aetherPsiphonBundledList: Boolean? = null,
-
-    /** Where Tor stands in the tunnel, an AetherTor type; null means it is not used. */
-    var aetherTor: String? = null,
-
-    /** When Tor turns to bridges, an AetherTorBridges type; null means when Tor is blocked. */
-    var aetherTorBridges: String? = null,
-
-    /** The profile's own bridge lines, one per line as torrc writes them, used when aetherTorBridges says so. */
-    var aetherTorBridgeLines: String? = null,
-
-    /** Where Tor's fetched bridges come from, an AetherTorRelays type; null means bridgedb and the public relays. */
-    var aetherTorRelays: String? = null,
 
     /** The command line of this profile's core, written by hand in place of the one built from the settings; null follows the settings. */
     var aetherCommand: String? = null,

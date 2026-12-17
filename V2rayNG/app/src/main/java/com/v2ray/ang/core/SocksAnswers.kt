@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  *
  * An Aether core of 2.3.4 or later binds its listener as it starts and serves it only once its tunnel is up. Until then
  * the kernel queues every connection to it, and nothing answers. A probe that hung up after [waitMs] and connected anew
- * at its next try left a dead connection in that queue each time: a few a second over a long Tor or Psiphon warm-up, and
+ * at its next try left a dead connection in that queue each time: a few a second over a long warm-up, and
  * one for each profile a "test all" measures beside the session, ahead of the clients the tunnel serves first, in a
  * backlog of 128 on older Android kernels. Here a greeting that got no answer yet is kept waiting, and the next question
  * about that port reads on, on the same connection, while it stays unanswered; questions asked at the same time share one
