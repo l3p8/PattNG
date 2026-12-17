@@ -122,7 +122,10 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
+    # This fork need not sign: without the keystore the release is built unsigned,
+    # and the tests and the check of the native libraries run the same.
     - name: Decode Keystore
+      if: ${{ secrets.APP_KEYSTORE_BASE64 != '' }}
       uses: timheuer/base64-to-file@v2.0.0
       id: android_keystore
       with:
@@ -130,6 +133,11 @@ jobs:
         encodedString: ${{ secrets.APP_KEYSTORE_BASE64 }}
 
     - name: Build APK
+      env:
+        KEYSTORE_FILE: ${{ steps.android_keystore.outputs.filePath }}
+        KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.APP_KEYSTORE_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
       run: |
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
@@ -138,7 +146,17 @@ jobs:
         # build before anything is assembled or signed.
         ./gradlew :app:testPlaystoreDebugUnitTest -PNDK_VERSION="$NDK_VERSION"
         ./gradlew licenseFdroidReleaseReport -PNDK_VERSION="$NDK_VERSION"
-        ./gradlew assembleRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" -Pandroid.injected.signing.store.file=${{ steps.android_keystore.outputs.filePath }} -Pandroid.injected.signing.store.password=${{ secrets.APP_KEYSTORE_PASSWORD }} -Pandroid.injected.signing.key.alias=${{ secrets.APP_KEYSTORE_ALIAS }} -Pandroid.injected.signing.key.password=${{ secrets.APP_KEY_PASSWORD }}
+        # Signed when a keystore is there, unsigned when there is not: the APK is the same build.
+        signing=()
+        if [ -n "$KEYSTORE_FILE" ]; then
+          signing+=(
+            "-Pandroid.injected.signing.store.file=$KEYSTORE_FILE"
+            "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
+            "-Pandroid.injected.signing.key.alias=$KEY_ALIAS"
+            "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
+          )
+        fi
+        ./gradlew assembleRelease -PNDK_VERSION="$NDK_VERSION" -PpattngVersion="${{ inputs.release_tag }}" "${signing[@]}"
     
     - name: Check the native libraries in the APKs
       run: |
