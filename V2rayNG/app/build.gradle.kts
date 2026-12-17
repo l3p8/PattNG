@@ -34,14 +34,11 @@ android {
                 if (!abiFilterList.isNullOrEmpty()) {
                     include(*abiFilterList.toTypedArray())
                 } else {
-                    include(
-                        "arm64-v8a",
-                        "armeabi-v7a",
-                        "x86_64",
-                        "x86"
-                    )
+                    // arm64-v8a only: the Aether core this fork builds is built for that ABI alone.
+                    include("arm64-v8a")
                 }
-                isUniversalApk = abiFilterList.isNullOrEmpty()
+                // One ABI, one APK: a universal one would carry the same core again.
+                isUniversalApk = false
             }
         }
 

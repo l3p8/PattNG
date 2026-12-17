@@ -6,5 +6,5 @@
 	url = https://github.com/heiher/hev-socks5-tunnel
 [submodule "aether"]
 	path = aether
-	url = https://github.com/patterniha/Aether.git
+	url = https://github.com/l3p8/Aether.git
 	branch = main

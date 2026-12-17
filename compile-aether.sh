@@ -21,10 +21,9 @@ if [[ ! -f "$CORE_DIR/Cargo.toml" ]]; then
   exit 1
 fi
 
-# 32-bit x86 is left out on purpose: aether's own release builds do not cover
-# i686-linux-android, so that target is unverified. The app hides the Aether
-# feature on an ABI that ships without the binary.
-ABIS="armeabi-v7a arm64-v8a x86_64"
+# arm64-v8a only: the core this fork builds is built for that ABI alone, and
+# the app ships an arm64-v8a build for it.
+ABIS="arm64-v8a"
 API_LEVEL=29
 
 triple_for () {
@@ -99,9 +98,6 @@ for abi in $ABIS; do
     rm -rf "$release_dir"/build/boring-sys-* "$release_dir"/.fingerprint/boring-sys-*
   fi
 
-  # The tor feature embeds arti, which is what lets a profile put Tor inside or around the tunnel;
-  # aether's own Android release is built with it as well.
-  #
   # The C++ runtime BoringSSL needs is linked statically. boring-sys 5 links it as "c++" on Android, which the
   # NDK resolves to libc++_shared.so, a library Android does not ship: the core, run as a program from the
   # app's library folder, then cannot start ("library "libc++_shared.so" not found"). As a static library,
@@ -121,7 +117,7 @@ for abi in $ABIS; do
     "AR_${under_triple}=$TOOLCHAIN/llvm-ar" \
     "BINDGEN_EXTRA_CLANG_ARGS_${under_triple}=--target=$clang_target --sysroot=$SYSROOT" \
     "BORING_BSSL_RUST_CPPLIB_${under_triple}=static:-bundle=c++" \
-    cargo build --release --locked --features tor --manifest-path "$CORE_DIR/Cargo.toml" --target "$triple" --bin aether
+    cargo build --release --locked --manifest-path "$CORE_DIR/Cargo.toml" --target "$triple" --bin aether
 
   produced="$CORE_DIR/target/$triple/release/aether"
   if [[ ! -f "$produced" ]]; then
