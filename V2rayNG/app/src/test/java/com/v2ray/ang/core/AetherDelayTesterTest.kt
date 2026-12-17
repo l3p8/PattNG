@@ -143,25 +143,6 @@ class AetherDelayTesterTest {
         assertEquals(Route.SKIP, AetherDelayTester.route("b", AetherCore.of(aether(AetherProtocol.WIREGUARD)), "a", session()))
     }
 
-    @Test
-    fun aTestCoreThatDialsPsiphonIsReadyOnlyOnTheCoresWord() = runBlocking {
-        SocksStub().use { socks ->
-            val output = Channel<String>(Channel.UNLIMITED)
-            // The listener answers, but nothing said yet: not ready within a short budget.
-            assertFalse(AetherDelayTester.awaitListening(socks.port, output, deadlineAfterMs(600), needsWord = true))
-            // Without the need, the answering listener is enough.
-            assertTrue(AetherDelayTester.awaitListening(socks.port, output, deadlineAfterMs(2_000), needsWord = false))
-
-            output.trySend("[2026-09-24T10:00:00.000Z INFO  aether] [*] starting psiphon through the tunnel at 127.0.0.1:10820")
-            output.trySend("[2026-09-24T10:00:00.000Z INFO  aether] [+] psiphon is ready; 127.0.0.1:${socks.port} leaves through psiphon, carried by the tunnel")
-            assertTrue(AetherDelayTester.awaitListening(socks.port, output, deadlineAfterMs(2_000), needsWord = true))
-
-            // A core that ends before its word is a failed test, not a wait.
-            val ended = Channel<String>(Channel.UNLIMITED)
-            ended.close()
-            assertFalse(AetherDelayTester.awaitListening(socks.port, ended, deadlineAfterMs(2_000), needsWord = true))
-        }
-    }
 
     private fun deadlineAfterMs(ms: Long): Long = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ms)
 

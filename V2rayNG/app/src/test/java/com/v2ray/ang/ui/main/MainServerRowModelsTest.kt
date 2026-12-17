@@ -18,21 +18,6 @@ class MainServerRowModelsTest {
 
     private fun description(profile: ProfileItem) = serverProtocolDescription(profile, labels)
 
-    @Test
-    fun anAetherRowNamesTheTunnelFromTheOutsideIn() {
-        assertEquals("AETHER / WireGuard", description(aether()))
-        assertEquals("AETHER / WireGuard → PSIPHON", description(aether { aetherProtocol = "wg"; aetherPsiphon = "chain" }))
-        assertEquals("AETHER / TOR → MASQUE", description(aether { aetherProtocol = "masque"; aetherTor = "reverse" }))
-        assertEquals("AETHER / MASQUE-in-MASQUE → TOR", description(aether { aetherProtocol = "mim"; aetherTor = "chain" }))
-        // A carrier alone is the whole tunnel; no WARP protocol is named for it.
-        assertEquals("AETHER / PSIPHON", description(aether { aetherProtocol = "wg"; aetherPsiphon = "only" }))
-        assertEquals("AETHER / TOR", description(aether { aetherTor = "only" }))
-        // A command written by hand is read the same way.
-        assertEquals("AETHER / WireGuard over MASQUE → TOR", description(aether { aetherCommand = "aether --gool --tor" }))
-        assertEquals("AETHER / WARP-in-WARP → TOR", description(aether { aetherCommand = "aether --gool-classic --tor" }))
-        assertEquals("AETHER / WARP-in-WARP", description(aether { aetherProtocol = "gool" }))
-        assertEquals("AETHER / WireGuard over MASQUE", description(aether { aetherProtocol = "wg-over-masque" }))
-    }
 
     @Test
     fun everyWarpProtocolHasTheNameTheEditorGivesIt() {

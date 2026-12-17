@@ -207,7 +207,7 @@ object AetherCoreManager {
      * WARP over UDP. Where it does, the tcpUserTimeout of the profile counts, see [TcpUserTimeoutRule].
      */
     fun connectsOverTcp(protocol: AetherProtocol, transport: AetherTransport): Boolean =
-        !protocol.overMasque || masqueOverHttp2(protocol, transport)
+        masqueOverHttp2(protocol, transport)
 
     /** PattNG: [connectsOverTcp] for the tunnel [argv] runs. */
     internal fun connectsOverTcp(argv: List<String>): Boolean =

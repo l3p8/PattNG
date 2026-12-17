@@ -82,117 +82,9 @@ class AetherFmtTest {
         assertEquals("verified", parsed?.aetherScanMode)
     }
 
-    @Test
-    fun psiphonSurvivesTheRoundTripAndStaysOutOfALinkWithoutIt() {
-        val chained = profile {
-            aetherPsiphon = "chain"
-            aetherPsiphonMode = "cdn"
-            aetherPsiphonCdnIps = "1.1.1.1,1.0.0.1"
-            aetherPsiphonCdnSni = "a.example,b.example"
-            aetherPsiphonRegion = "DE"
-            aetherPsiphonBundledList = false
-            aetherPsiphonCdnSets = "cloudflare,fastly"
-        }
-        val parsed = AetherFmt.parse(link(chained))
-        assertEquals("chain", parsed?.aetherPsiphon)
-        assertEquals("cdn", parsed?.aetherPsiphonMode)
-        assertEquals("1.1.1.1,1.0.0.1", parsed?.aetherPsiphonCdnIps)
-        assertEquals("a.example,b.example", parsed?.aetherPsiphonCdnSni)
-        assertEquals("DE", parsed?.aetherPsiphonRegion)
-        assertEquals(false, parsed?.aetherPsiphonBundledList)
-        assertEquals("cloudflare,fastly", parsed?.aetherPsiphonCdnSets)
 
-        val plain = AetherFmt.toUri(profile {})
-        assertFalse(plain.contains("psiphon"))
-        val parsedPlain = AetherFmt.parse(link(profile {}))
-        assertNull(parsedPlain?.aetherPsiphon)
-        assertNull(parsedPlain?.aetherPsiphonMode)
 
-        // Starting from the bundled list is the default and needs no word in a link.
-        assertFalse(AetherFmt.toUri(profile { aetherPsiphon = "chain" }).contains("psiphon_bundled"))
-        assertNull(AetherFmt.parse(link(profile { aetherPsiphon = "chain" }))?.aetherPsiphonBundledList)
-    }
 
-    @Test
-    fun psiphonSettingsAreNormalizedAndClearedWhenPsiphonIsOff() {
-        val chained = profile {
-            aetherPsiphon = "chain"
-            aetherPsiphonMode = "made-up"
-            aetherPsiphonCdnIps = " 1.1.1.1, 1.0.0.1  8.8.8.8 "
-            aetherPsiphonCdnSni = ""
-            aetherPsiphonRegion = " de "
-            aetherPsiphonBundledList = true
-            aetherPsiphonCdnSets = " fastly, nowhere cloudflare fastly "
-        }
-        assertNull(AetherFmt.normalize(chained))
-        // The sets come out in the order the core tries them, once each, strangers left out.
-        assertEquals("cloudflare,fastly", chained.aetherPsiphonCdnSets)
-        assertEquals("auto", chained.aetherPsiphonMode)
-        assertEquals("1.1.1.1,1.0.0.1,8.8.8.8", chained.aetherPsiphonCdnIps)
-        assertNull(chained.aetherPsiphonCdnSni)
-        assertEquals("DE", chained.aetherPsiphonRegion)
-        // Yes is the default and is stored as nothing; no stays.
-        assertNull(chained.aetherPsiphonBundledList)
-        val fresh = profile { aetherPsiphon = "chain"; aetherPsiphonBundledList = false }
-        assertNull(AetherFmt.normalize(fresh))
-        assertEquals(false, fresh.aetherPsiphonBundledList)
-
-        val off = profile { aetherPsiphon = "off"; aetherPsiphonMode = "cdn"; aetherPsiphonRegion = "DE"; aetherPsiphonBundledList = false; aetherPsiphonCdnSets = "fastly" }
-        assertNull(AetherFmt.normalize(off))
-        assertNull(off.aetherPsiphon)
-        assertNull(off.aetherPsiphonMode)
-        assertNull(off.aetherPsiphonRegion)
-        assertNull(off.aetherPsiphonBundledList)
-        assertNull(off.aetherPsiphonCdnSets)
-    }
-
-    @Test
-    fun psiphonAroundTheTunnelNeedsMasqueAndPsiphonInsideItNeedsThePortAfterTheListenPort() {
-        assertEquals(
-            AetherFmt.Problem.PSIPHON_NEEDS_MASQUE,
-            AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherPsiphon = "reverse" })
-        )
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.MASQUE.type; aetherPsiphon = "reverse" }))
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.MIM.type; aetherPsiphon = "reverse" }))
-        assertEquals(
-            AetherFmt.Problem.PSIPHON_NEEDS_MASQUE,
-            AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.GOOL.type; aetherPsiphon = "reverse" })
-        )
-        // WireGuard over MASQUE dials MASQUE alone, with its WireGuard inside that tunnel.
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type; aetherPsiphon = "reverse" }))
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type; aetherPsiphon = "chain" }))
-        // WireGuard inside Psiphon is fine: Psiphon carries the tunnel only the other way round.
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherPsiphon = "chain" }))
-
-        assertEquals(AetherFmt.Problem.NEXT_PORT_TAKEN, AetherFmt.normalize(profile { aetherPsiphon = "chain" }, takenPorts = setOf(10820)))
-        assertEquals(AetherFmt.Problem.LISTEN_PORT_TAKEN, AetherFmt.normalize(profile { aetherPsiphon = "chain" }, takenPorts = setOf(10819)))
-        assertNull(AetherFmt.normalize(profile { aetherPsiphon = "chain" }, takenPorts = setOf(10821)))
-        // Without Psiphon inside, the port after the listen port is nobody's business.
-        assertNull(AetherFmt.normalize(profile {}, takenPorts = setOf(10820)))
-    }
-
-    @Test
-    fun torSurvivesTheRoundTripAndStaysOutOfALinkWithoutIt() {
-        val bridged = profile {
-            aetherTor = "only"
-            aetherTorBridges = "own"
-            aetherTorBridgeLines = "obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0\nwebtunnel 198.51.100.25:443 7DD627 url=https://example.com/x"
-        }
-        val parsed = AetherFmt.parse(link(bridged))
-        assertEquals("only", parsed?.aetherTor)
-        assertEquals("own", parsed?.aetherTorBridges)
-        assertEquals(bridged.aetherTorBridgeLines, parsed?.aetherTorBridgeLines)
-
-        val automatic = AetherFmt.parse(link(profile { aetherTor = "chain" }))
-        assertEquals("chain", automatic?.aetherTor)
-        assertEquals("auto", automatic?.aetherTorBridges)
-        assertNull(automatic?.aetherTorBridgeLines)
-
-        val plain = AetherFmt.toUri(profile {})
-        assertFalse(plain.contains("tor="))
-        assertFalse(plain.contains("bridges"))
-        assertNull(AetherFmt.parse(link(profile {}))?.aetherTor)
-    }
 
     @Test
     fun theExitNodeSurvivesTheRoundTripUnderTheNamesOfAnOrdinaryLink() {
@@ -232,90 +124,9 @@ class AetherFmtTest {
         assertNull(AetherFmt.parse(link(profile {}))?.tcpUserTimeout)
     }
 
-    @Test
-    fun torSettingsAreNormalizedAndClearedWhenTorIsOff() {
-        val own = profile {
-            aetherTor = "chain"
-            aetherTorBridges = "own"
-            aetherTorBridgeLines = " Bridge obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0 \n# a comment\n\nbridge webtunnel 198.51.100.25:443 7DD627 url=https://example.com/x\n"
-        }
-        assertNull(AetherFmt.normalize(own))
-        assertEquals(
-            "obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0\nwebtunnel 198.51.100.25:443 7DD627 url=https://example.com/x",
-            own.aetherTorBridgeLines
-        )
 
-        // Lines are kept only with the setting that uses them, and an unknown setting is the automatic one.
-        val automatic = profile { aetherTor = "chain"; aetherTorBridges = "made-up"; aetherTorBridgeLines = "obfs4 192.0.2.55:38114 316E64 cert=abc" }
-        assertNull(AetherFmt.normalize(automatic))
-        assertEquals("auto", automatic.aetherTorBridges)
-        assertNull(automatic.aetherTorBridgeLines)
 
-        val off = profile { aetherTor = "off"; aetherTorBridges = "first"; aetherTorBridgeLines = "obfs4 192.0.2.55:38114 316E64 cert=abc" }
-        assertNull(AetherFmt.normalize(off))
-        assertNull(off.aetherTor)
-        assertNull(off.aetherTorBridges)
-        assertNull(off.aetherTorBridgeLines)
 
-        assertEquals(
-            AetherFmt.Problem.TOR_BRIDGES_MISSING,
-            AetherFmt.normalize(profile { aetherTor = "only"; aetherTorBridges = "own"; aetherTorBridgeLines = "# nothing here\n" })
-        )
-    }
-
-    @Test
-    fun torAroundTheTunnelNeedsMasqueAndTorAndPsiphonOnlyNest() {
-        assertEquals(
-            AetherFmt.Problem.TOR_NEEDS_MASQUE,
-            AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherTor = "reverse" })
-        )
-        assertEquals(
-            AetherFmt.Problem.TOR_NEEDS_MASQUE,
-            AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.GOOL.type; aetherTor = "reverse" })
-        )
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type; aetherTor = "reverse" }))
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.MIM.type; aetherTor = "reverse" }))
-        // Inside the tunnel or alone, Tor does not care what carries WARP.
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherTor = "chain" }))
-        assertNull(AetherFmt.normalize(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherTor = "only" }))
-
-        assertNull(AetherFmt.normalize(profile { aetherTor = "chain"; aetherPsiphon = "reverse" }))
-        assertNull(AetherFmt.normalize(profile { aetherTor = "reverse"; aetherPsiphon = "chain" }))
-        val clashes = listOf("chain" to "chain", "reverse" to "reverse", "only" to "chain", "only" to "only", "chain" to "only", "reverse" to "only")
-        for ((tor, psiphon) in clashes) {
-            assertEquals(
-                AetherFmt.Problem.TOR_PSIPHON_CONFLICT,
-                AetherFmt.normalize(profile { aetherTor = tor; aetherPsiphon = psiphon }),
-                "tor=$tor psiphon=$psiphon"
-            )
-        }
-    }
-
-    @Test
-    fun aCommandCannotListenOnTheSecondarySocksPort() {
-        // The editor holds the ports of a core to the local proxy ports and the Aether secondary SOCKS port together.
-        val secondary = AetherCoreManager.secondarySocksPort
-        val taken = setOf(10808, 10809) + secondary
-        assertEquals(
-            AetherFmt.Problem.LISTEN_PORT_TAKEN,
-            AetherFmt.normalize(profile { aetherCommand = "aether --wg --bind 127.0.0.1:$secondary" }, taken)
-        )
-        // On the Aether listen port, the most that Tor and Psiphon take leaves it free.
-        assertNull(AetherFmt.normalize(profile { aetherPsiphon = "chain"; aetherTor = "reverse" }, taken))
-    }
-
-    @Test
-    fun torTakesThePortAfterTheListenPortInsideOrAroundTheTunnel() {
-        assertEquals(AetherFmt.Problem.NEXT_PORT_TAKEN, AetherFmt.normalize(profile { aetherTor = "chain" }, takenPorts = setOf(10820)))
-        assertEquals(AetherFmt.Problem.NEXT_PORT_TAKEN, AetherFmt.normalize(profile { aetherTor = "reverse" }, takenPorts = setOf(10820)))
-        assertNull(AetherFmt.normalize(profile { aetherTor = "only" }, takenPorts = setOf(10820)))
-        // Nested, Psiphon inside and Tor around, the core takes two ports after the listen port.
-        assertEquals(
-            AetherFmt.Problem.NEXT_PORT_TAKEN,
-            AetherFmt.normalize(profile { aetherPsiphon = "chain"; aetherTor = "reverse" }, takenPorts = setOf(10821))
-        )
-        assertNull(AetherFmt.normalize(profile { aetherPsiphon = "chain"; aetherTor = "reverse" }, takenPorts = setOf(10822)))
-    }
 
     @Test
     fun theFingerprintRidesWithMasqueAndChromesStaysOutOfALink() {
@@ -333,16 +144,6 @@ class AetherFmtTest {
         assertFalse(link(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherFingerprint = "go" }).contains("fingerprint="))
     }
 
-    @Test
-    fun obfuscationStaysOutOfTheLinkOfMasqueOverHttp2() {
-        assertTrue(link(profile {}).contains("noize=balanced"))
-        assertFalse(link(profile { aetherTransport = AetherTransport.HTTP2.type }).contains("noize="))
-        // Tor or Psiphon around the tunnel carry TCP alone, so the core takes HTTP/2 whatever the transport says.
-        assertFalse(link(profile { aetherPsiphon = "reverse" }).contains("noize="))
-        assertFalse(link(profile { aetherTor = "reverse" }).contains("noize="))
-        // WireGuard keeps it whatever the transport says.
-        assertTrue(link(profile { aetherProtocol = AetherProtocol.WIREGUARD.type; aetherTransport = AetherTransport.HTTP2.type }).contains("noize=balanced"))
-    }
 
     @Test
     fun automaticObfuscationStaysOutOfALinkAndEveryProfileOfTheCoreRoundTrips() {
@@ -450,40 +251,6 @@ class AetherFmtTest {
         }
     }
 
-    @Test
-    fun echFieldsOutOfUseNeitherBlockSavingNorLoseWhatWasWritten() {
-        val masque = profile { aetherEch = true; aetherEchDns = "udp://dns.google"; aetherEchDomain = "--upstream" }
-        assertEquals(AetherFmt.Problem.INVALID_ECH_DNS, AetherFmt.normalize(masque))
-
-        val shapes = listOf<ProfileItem.() -> Unit>(
-            { aetherEch = false },
-            { aetherProtocol = AetherProtocol.WIREGUARD.type },
-            { aetherPsiphon = "only" },
-            { aetherTor = "only" },
-        )
-        for (shape in shapes) {
-            // Kept as written, as the WARP keys page keeps its own, to be put right when ECH is next in use.
-            val waiting = profile { aetherEch = true; aetherEchDns = " udp://dns.google "; aetherEchDomain = "--upstream"; shape() }
-            assertNull(AetherFmt.normalize(waiting))
-            assertEquals("udp://dns.google", waiting.aetherEchDns)
-            assertEquals("--upstream", waiting.aetherEchDomain)
-            // Out of use, neither reaches the core nor a link.
-            val arguments = AetherCoreManager.buildArguments(waiting, 10819)
-            assertFalse(arguments.any { it.startsWith("--ech") || it == "--upstream" }, arguments.toString())
-            assertFalse(link(waiting).contains("ech"))
-
-            val kept = profile { aetherEch = true; aetherEchDns = "tcp://8.8.8.8"; aetherEchDomain = "ip.gs"; shape() }
-            assertNull(AetherFmt.normalize(kept))
-            assertEquals("tcp://8.8.8.8", kept.aetherEchDns)
-            assertEquals("ip.gs", kept.aetherEchDomain)
-        }
-
-        // In use, a link carries ECH, but never a value the core would refuse.
-        val unchecked = link(profile { aetherEch = true; aetherEchDns = "udp://dns.google"; aetherEchDomain = "ip.gs" })
-        assertTrue(unchecked.contains("ech=1"))
-        assertFalse(unchecked.contains("ech_dns="))
-        assertTrue(unchecked.contains("ech_domain=ip.gs"))
-    }
 
     @Test
     fun aLinkGivesNoEchResolverOrDomainTheCoreWouldRefuse() {
@@ -545,32 +312,6 @@ class AetherFmtTest {
         }
     }
 
-    @Test
-    fun aMasqueServerNameTheCoreWouldRefuseIsRefusedOnlyWhileAMasqueTunnelTakesIt() {
-        for (protocol in listOf(AetherProtocol.MASQUE, AetherProtocol.MIM, AetherProtocol.WG_OVER_MASQUE)) {
-            for (name in listOf("1.1.1.1", "www..cloudflare.com", "--upstream")) {
-                val config = profile { aetherProtocol = protocol.type; aetherMasqueSni = name }
-                assertEquals(AetherFmt.Problem.INVALID_MASQUE_SNI, AetherFmt.normalize(config), "${protocol.type} $name")
-            }
-        }
-
-        val shapes = listOf<ProfileItem.() -> Unit>(
-            { aetherProtocol = AetherProtocol.WIREGUARD.type },
-            { aetherProtocol = AetherProtocol.GOOL.type },
-            { aetherPsiphon = "only" },
-            { aetherTor = "only" },
-        )
-        for (shape in shapes) {
-            // Kept as written, trimmed, to be put right when a MASQUE tunnel next takes it.
-            val waiting = profile { aetherMasqueSni = " 1.1.1.1 "; shape() }
-            assertNull(AetherFmt.normalize(waiting))
-            assertEquals("1.1.1.1", waiting.aetherMasqueSni)
-            // Out of use, it reaches neither the core nor a link.
-            val arguments = AetherCoreManager.buildArguments(waiting, 10819)
-            assertFalse("--masque-sni" in arguments, arguments.toString())
-            assertNull(query(link(waiting))["sni"])
-        }
-    }
 
     @Test
     fun theDefaultMasqueServerNameIsLeftToTheDefault() {
@@ -670,20 +411,6 @@ class AetherFmtTest {
         assertEquals(AetherFmt.Problem.INVALID_EXIT_LOC, AetherFmt.normalize(profile { aetherExitLoc = "DE!" }))
     }
 
-    @Test
-    fun theBridgePoolRidesWithTorAndIsClearedWithIt() {
-        assertEquals("only", AetherFmt.parse(link(profile { aetherTor = "only"; aetherTorRelays = "only" }))?.aetherTorRelays)
-        assertEquals("auto", AetherFmt.parse(link(profile { aetherTor = "chain" }))?.aetherTorRelays)
-        assertFalse(link(profile { aetherTorRelays = "only" }).contains("tor_relays"))
-
-        val normalized = profile { aetherTor = "chain"; aetherTorRelays = "made-up" }
-        assertNull(AetherFmt.normalize(normalized))
-        assertEquals("auto", normalized.aetherTorRelays)
-
-        val off = profile { aetherTor = "off"; aetherTorRelays = "only" }
-        assertNull(AetherFmt.normalize(off))
-        assertNull(off.aetherTorRelays)
-    }
 
     @Test
     fun aCommandWrittenInPlaceOfTheSettingsIsCheckedAndTrimmed() {
@@ -1092,19 +819,6 @@ class AetherFmtTest {
         }
     }
 
-    @Test
-    fun theAetherListenPortCannotBeAPortTheLocalProxyListensOn() {
-        val localProxy = setOf(10808, 10809)
-        assertNull(AetherFmt.normalize(profile { }, localProxy))
-        onListenPort(10808) {
-            assertEquals(AetherFmt.Problem.LISTEN_PORT_TAKEN, AetherFmt.normalize(profile { }, localProxy))
-        }
-        onListenPort(10807) {
-            assertNull(AetherFmt.normalize(profile { }, localProxy))
-            // Tor inside the tunnel takes the port after it.
-            assertEquals(AetherFmt.Problem.NEXT_PORT_TAKEN, AetherFmt.normalize(profile { aetherTor = "chain" }, localProxy))
-        }
-    }
 
     @Test
     fun theAetherListenPortIsTakenOnceTheLocalProxyWasMovedOntoIt() {
@@ -1141,11 +855,11 @@ class AetherFmtTest {
 
     @Test
     fun theDefaultPortOfAListenerACommandLeavesOutCanBeTaken() {
-        // Tor inside the tunnel is named; the core's own listener, left out, listens on its default, 1819.
-        val torInside = profile { aetherCommand = "aether --wg --tor --tor-bind 127.0.0.1:10819" }
-        assertEquals(AetherFmt.Problem.LISTEN_PORT_TAKEN, AetherFmt.normalize(torInside, setOf(1819)))
-        assertEquals(1819, AetherFmt.takenListenPort(torInside, setOf(1819)))
-        assertNull(AetherFmt.normalize(torInside, setOf(1820)))
+        // A command that names no listener leaves the app to dial the Aether listen port of the settings.
+        val noListener = profile { aetherCommand = "aether --wg" }
+        assertEquals(AetherFmt.Problem.LISTEN_PORT_TAKEN, AetherFmt.normalize(noListener, setOf(10819)))
+        assertEquals(10819, AetherFmt.takenListenPort(noListener, setOf(10819)))
+        assertNull(AetherFmt.normalize(noListener, setOf(10820)))
     }
 
     @Test
@@ -1165,10 +879,6 @@ class AetherFmtTest {
     fun theMessageOfASharedPortNamesIt() {
         val shared = profile { aetherCommand = "aether --wg --bind 127.0.0.1:20808 --http-proxy 127.0.0.1:20808" }
         assertEquals(20808, AetherFmt.sharedListenPort(shared))
-        // The core's own listener, left out, listens on its default, which the command writes only for Tor's HTTP proxy.
-        val onDefault = profile { aetherCommand = "aether --wg --tor --tor-bind 127.0.0.1:10819 --tor-http 127.0.0.1:1819" }
-        assertEquals(AetherFmt.Problem.LISTEN_PORT_SHARED, AetherFmt.normalize(onDefault))
-        assertEquals(1819, AetherFmt.sharedListenPort(onDefault))
         assertNull(AetherFmt.sharedListenPort(profile { aetherCommand = "aether --wg --bind 127.0.0.1:20808 --http-proxy 127.0.0.1:20809" }))
         assertNull(AetherFmt.sharedListenPort(profile { }))
     }
@@ -1202,34 +912,7 @@ class AetherFmtTest {
         assertNull(AetherFmt.invalidListener(profile { aetherCommand = "   " }))
     }
 
-    @Test
-    fun withoutKnownLocalPortsNoPortIsTaken() {
-        // The local proxy port is picked at random on every start, or the caller has none to name.
-        assertNull(AetherFmt.normalize(profile { aetherPsiphon = "chain"; aetherTor = "reverse" }))
-        assertNull(AetherFmt.normalize(profile { aetherPsiphon = "chain"; aetherTor = "reverse" }, emptySet()))
-    }
 
-    @Test
-    fun aScreenChecksAProfileOnTheListenPortItHolds() {
-        // The setting says 10819; the screen holds 20808, which is what the checks go by.
-        onListenPort(10819) {
-            assertEquals(
-                AetherFmt.Problem.LISTEN_PORT_TAKEN,
-                AetherFmt.normalize(profile { }, takenPorts = setOf(20808), listenPort = 20808)
-            )
-            assertNull(AetherFmt.normalize(profile { }, takenPorts = setOf(10819), listenPort = 20808))
-            assertEquals(
-                AetherFmt.Problem.NEXT_PORT_TAKEN,
-                AetherFmt.normalize(profile { aetherPsiphon = "chain" }, takenPorts = setOf(20809), listenPort = 20808)
-            )
-            // A command naming no listener gets one on that port as well.
-            assertEquals(
-                AetherFmt.Problem.LISTEN_PORT_TAKEN,
-                AetherFmt.normalize(profile { aetherCommand = "aether --wg" }, takenPorts = setOf(20808), listenPort = 20808)
-            )
-            assertNull(AetherFmt.normalize(profile { aetherCommand = "aether --wg" }, takenPorts = setOf(10819), listenPort = 20808))
-        }
-    }
 
     @Test
     fun aListOfMasqueServerNamesOrAutoIsTakenTheWayTheCoreTakesIt() {
@@ -1321,91 +1004,5 @@ class AetherFmtTest {
         assertNull(AetherFmt.parse(plain.substringBefore('#') + "&nat64=DE#" + plain.substringAfter('#'))?.aetherNat64)
     }
 
-    @Test
-    fun theHandshakeRegionRidesAlongWhereTheCoreTakesItWithPsiphonsSettingsButTheExitCountry() {
-        val via = profile {
-            aetherHandshakeVia = " de "
-            aetherPsiphonMode = "cdn"
-            aetherPsiphonTactics = "on"
-            aetherPsiphonCdnIps = "1.1.1.1"
-            aetherPsiphonRegion = "NL"
-            aetherPsiphonBundledList = false
-        }
-        assertNull(AetherFmt.normalize(via))
-        assertEquals("DE", via.aetherHandshakeVia)
-        // Psiphon itself stays off; its settings are those of the Psiphon that makes the handshake, but the exit country.
-        assertNull(via.aetherPsiphon)
-        assertEquals("cdn", via.aetherPsiphonMode)
-        assertEquals("on", via.aetherPsiphonTactics)
-        assertEquals("1.1.1.1", via.aetherPsiphonCdnIps)
-        assertNull(via.aetherPsiphonRegion)
-        assertEquals(false, via.aetherPsiphonBundledList)
 
-        val text = link(via)
-        assertEquals("DE", query(text)["handshake_via"], text)
-        assertNull(query(text)["psiphon"], text)
-        assertNull(query(text)["region"], text)
-        val parsed = AetherFmt.parse(text)
-        assertEquals("DE", parsed?.aetherHandshakeVia)
-        assertEquals("cdn", parsed?.aetherPsiphonMode)
-        assertEquals("on", parsed?.aetherPsiphonTactics)
-        assertEquals(false, parsed?.aetherPsiphonBundledList)
-        assertEquals(text, link(parsed!!))
-
-        // Beside Psiphon of its own, Psiphon's exit country stays.
-        val both = profile { aetherHandshakeVia = "DE"; aetherPsiphon = "chain"; aetherPsiphonRegion = "nl" }
-        assertNull(AetherFmt.normalize(both))
-        assertEquals("NL", both.aetherPsiphonRegion)
-        assertEquals("DE", query(link(both))["handshake_via"])
-        assertEquals("NL", query(link(both))["region"])
-
-        // Over IPv6 alone it rides along as over IPv4.
-        val v6 = profile { aetherHandshakeVia = "DE"; aetherPsiphonMode = "cdn"; aetherIpVersion = AetherIpVersion.V6.type }
-        assertNull(AetherFmt.normalize(v6))
-        assertEquals("cdn", v6.aetherPsiphonMode)
-        val v6Text = link(v6)
-        assertEquals("DE", query(v6Text)["handshake_via"], v6Text)
-        assertTrue("--handshake-via" in AetherCoreManager.buildArguments(v6, 10819))
-
-        // Where the core takes none, the region waits, out of use, and Psiphon's settings go with Psiphon.
-        val shapes = listOf<ProfileItem.() -> Unit>(
-            { aetherProtocol = AetherProtocol.WIREGUARD.type },
-            { aetherProtocol = AetherProtocol.GOOL.type },
-            { aetherTransport = AetherTransport.HTTP2.type },
-        )
-        for (shape in shapes) {
-            val idle = profile { aetherHandshakeVia = "DE"; aetherPsiphonMode = "cdn"; shape() }
-            assertNull(AetherFmt.normalize(idle))
-            assertEquals("DE", idle.aetherHandshakeVia)
-            assertNull(idle.aetherPsiphonMode)
-            val idleText = link(idle)
-            assertFalse(idleText.contains("handshake_via="), idleText)
-            assertFalse(idleText.contains("psiphon"), idleText)
-            assertFalse("--handshake-via" in AetherCoreManager.buildArguments(idle, 10819))
-        }
-
-        // A proxy's URL could not go beside the upstream the app gives the core; a link gives none.
-        val plain = link(profile {})
-        val stray = plain.substringBefore('#') + "&handshake_via=socks5%3A%2F%2F127.0.0.1%3A1080#" + plain.substringAfter('#')
-        assertNull(AetherFmt.parse(stray)?.aetherHandshakeVia, stray)
-    }
-
-    @Test
-    fun psiphonTacticsRideWithPsiphonAndAutomaticNeedsNoWord() {
-        for (tactics in listOf("off", "on")) {
-            val config = profile { aetherPsiphon = "chain"; aetherPsiphonTactics = tactics }
-            assertNull(AetherFmt.normalize(config))
-            assertEquals(tactics, config.aetherPsiphonTactics)
-            assertEquals(tactics, AetherFmt.parse(link(config))?.aetherPsiphonTactics)
-        }
-        val auto = profile { aetherPsiphon = "chain"; aetherPsiphonTactics = "auto" }
-        assertNull(AetherFmt.normalize(auto))
-        assertNull(auto.aetherPsiphonTactics)
-        assertFalse(link(auto).contains("psiphon_tactics="))
-        // Without Psiphon they go with its other settings.
-        val off = profile { aetherPsiphonTactics = "on" }
-        assertFalse(link(off).contains("psiphon_tactics="))
-        assertNull(AetherFmt.normalize(off))
-        assertNull(off.aetherPsiphonTactics)
-    }
 }

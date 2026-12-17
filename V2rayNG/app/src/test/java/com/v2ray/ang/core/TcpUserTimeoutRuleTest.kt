@@ -104,35 +104,6 @@ class TcpUserTimeoutRuleTest {
         }
     }
 
-    @Test
-    fun anAetherCoreConnectsOverTcpThroughTorOrPsiphonOrMasqueOverHttp2() {
-        fun over(
-            protocol: AetherProtocol,
-            transport: AetherTransport,
-            tor: AetherTor = AetherTor.OFF,
-            psiphon: AetherPsiphon = AetherPsiphon.OFF,
-        ) = AetherCoreManager.connectsOverTcp(protocol, transport, tor, psiphon)
-
-        // WARP alone: only a tunnel over MASQUE that runs over HTTP/2.
-        assertTrue(over(AetherProtocol.MASQUE, AetherTransport.HTTP2))
-        assertTrue(over(AetherProtocol.MIM, AetherTransport.HTTP2))
-        assertTrue(over(AetherProtocol.WG_OVER_MASQUE, AetherTransport.HTTP2))
-        assertFalse(over(AetherProtocol.MASQUE, AetherTransport.HTTP3))
-        assertFalse(over(AetherProtocol.MIM, AetherTransport.HTTP3))
-        // The transport is MASQUE's alone: WireGuard and WARP-in-WARP reach WARP over UDP whatever it says.
-        assertFalse(over(AetherProtocol.WIREGUARD, AetherTransport.HTTP2))
-        assertFalse(over(AetherProtocol.GOOL, AetherTransport.HTTP2))
-        // Tor or Psiphon around the tunnel carry TCP alone, and the core takes HTTP/2 for it.
-        assertTrue(over(AetherProtocol.MASQUE, AetherTransport.HTTP3, tor = AetherTor.REVERSE))
-        assertTrue(over(AetherProtocol.MASQUE, AetherTransport.HTTP3, psiphon = AetherPsiphon.REVERSE))
-        // Inside the tunnel they leave the tunnel's own connection as it is.
-        assertFalse(over(AetherProtocol.MASQUE, AetherTransport.HTTP3, tor = AetherTor.CHAIN))
-        assertFalse(over(AetherProtocol.WIREGUARD, AetherTransport.HTTP3, psiphon = AetherPsiphon.CHAIN))
-        assertTrue(over(AetherProtocol.MASQUE, AetherTransport.HTTP2, tor = AetherTor.CHAIN))
-        // Alone they are the whole of it.
-        assertTrue(over(AetherProtocol.WIREGUARD, AetherTransport.HTTP3, tor = AetherTor.ONLY))
-        assertTrue(over(AetherProtocol.WIREGUARD, AetherTransport.HTTP3, psiphon = AetherPsiphon.ONLY))
-    }
 
     @Test
     fun theMasqueTransportOfACommandIsTheLastFlagAsTheCoreReadsIt() {
@@ -157,13 +128,11 @@ class TcpUserTimeoutRuleTest {
         assertTrue(AetherCore.connectsOverTcp(profile))
         assertEquals(10000, TcpUserTimeoutRule.valueOf(profile))
 
-        // The command runs in place of the settings, as for leavesThroughWarp.
+        // The command runs in place of the settings.
         profile.aetherCommand = "aether --protocol masque --h3"
         assertFalse(AetherCore.connectsOverTcp(profile))
         profile.aetherTransport = AetherTransport.HTTP3.type
         profile.aetherCommand = "aether --protocol masque --http2"
-        assertTrue(AetherCore.connectsOverTcp(profile))
-        profile.aetherCommand = "aether --wg --tor-only"
         assertTrue(AetherCore.connectsOverTcp(profile))
         profile.aetherCommand = "aether --wg"
         assertFalse(AetherCore.connectsOverTcp(profile))

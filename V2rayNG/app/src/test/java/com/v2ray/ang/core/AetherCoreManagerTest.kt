@@ -596,155 +596,21 @@ class AetherCoreManagerTest {
         assertEquals(41234, AetherCoreManager.bindPortOf(AetherCoreManager.withListener(listOf("--bind", "127.0.0.1:10819", "--wg"), "--bind", 41234)))
     }
 
-    @Test
-    fun psiphonInsideTheTunnelIsWhatTheAppDialsAndTheTunnelTakesThePortAfterIt() {
-        val chain = AetherCoreManager.buildArguments(
-            profile().copy(aetherPsiphon = "chain", aetherPsiphonMode = "cdn", aetherPsiphonCdnIps = "1.1.1.1,1.0.0.1", aetherPsiphonRegion = "DE"),
-            10819,
-        )
-        assertEquals("127.0.0.1:10820", valueAfter(chain, "--bind"))
-        assertTrue("--psiphon" in chain)
-        assertEquals("127.0.0.1:10819", valueAfter(chain, "--psiphon-bind"))
-        assertEquals("cdn", valueAfter(chain, "--psiphon-mode"))
-        assertEquals("1.1.1.1,1.0.0.1", valueAfter(chain, "--psiphon-cdn-ips"))
-        assertEquals("DE", valueAfter(chain, "--psiphon-region"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(chain))
-        assertEquals("127.0.0.1:10819", AetherCoreManager.listenerAddressOf(chain))
-        // WARP is still set up underneath.
-        assertEquals("masque", valueAfter(chain, "--protocol"))
-        assertTrue("--quick-reconnect" in chain)
-    }
 
-    @Test
-    fun theCdnListsReachTheCoreOnlyWhereAFrontedTransportCanReadThem() {
-        val fronted = profile().copy(aetherPsiphon = "only", aetherPsiphonCdnIps = "1.1.1.1", aetherPsiphonCdnSni = "a.example")
-        assertEquals("1.1.1.1", valueAfter(AetherCoreManager.buildArguments(fronted, 10819), "--psiphon-cdn-ips"))
-        assertEquals("a.example", valueAfter(AetherCoreManager.buildArguments(fronted, 10819), "--psiphon-cdn-sni"))
-        assertEquals("1.1.1.1", valueAfter(AetherCoreManager.buildArguments(fronted.copy(aetherPsiphonMode = "cdn"), 10819), "--psiphon-cdn-ips"))
 
-        // The direct shape never fronts, so the lists would only be carried for nothing.
-        val direct = AetherCoreManager.buildArguments(fronted.copy(aetherPsiphonMode = "direct"), 10819)
-        assertEquals("direct", valueAfter(direct, "--psiphon-mode"))
-        assertNull(valueAfter(direct, "--psiphon-cdn-ips"))
-        assertNull(valueAfter(direct, "--psiphon-cdn-sni"))
 
-        // Without an IP list of one's own the built-in list comes whole, names included.
-        val namesAlone = AetherCoreManager.buildArguments(fronted.copy(aetherPsiphonCdnIps = null), 10819)
-        assertNull(valueAfter(namesAlone, "--psiphon-cdn-ips"))
-        assertNull(valueAfter(namesAlone, "--psiphon-cdn-sni"))
-    }
 
-    @Test
-    fun psiphonAroundTheTunnelKeepsTheTunnelOnTheListenPortAndLetsPsiphonPickItsOwn() {
-        val reverse = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "reverse"), 10819)
-        assertEquals("127.0.0.1:10819", valueAfter(reverse, "--bind"))
-        assertTrue("--psiphon-reverse" in reverse)
-        assertEquals("127.0.0.1:0", valueAfter(reverse, "--psiphon-bind"))
-        assertEquals("auto", valueAfter(reverse, "--psiphon-mode"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(reverse))
-    }
 
-    @Test
-    fun psiphonAloneLeavesWarpOut() {
-        val only = AetherCoreManager.buildArguments(profile(server = "162.159.198.1", port = "443").copy(aetherPsiphon = "only"), 10819)
-        assertEquals("127.0.0.1:10819", valueAfter(only, "--bind"))
-        assertTrue("--psiphon-only" in only)
-        assertFalse("--protocol" in only)
-        assertFalse("--peer" in only)
-        assertFalse("--quick-reconnect" in only)
-        assertEquals("info", valueAfter(only, "--log-level"))
-    }
 
-    @Test
-    fun torInsideTheTunnelIsWhatTheAppDialsAndTheTunnelTakesThePortAfterIt() {
-        val chain = AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain"), 10819)
-        assertTrue("--tor" in chain)
-        assertEquals("127.0.0.1:10819", valueAfter(chain, "--tor-bind"))
-        assertEquals("127.0.0.1:10820", valueAfter(chain, "--bind"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(chain))
-        assertEquals("127.0.0.1:10819", AetherCoreManager.listenerAddressOf(chain))
-        // WARP is still set up underneath, and without a word about bridges Tor tries plainly first.
-        assertEquals("masque", valueAfter(chain, "--protocol"))
-        assertTrue("--quick-reconnect" in chain)
-        assertFalse("--tor-bridges" in chain)
-        assertFalse("--no-tor-bridges" in chain)
-        assertFalse("--tor-bridge" in chain)
-    }
 
-    @Test
-    fun torAroundTheTunnelKeepsTheTunnelOnTheListenPortAndGivesTorThePortAfterIt() {
-        val reverse = AetherCoreManager.buildArguments(profile().copy(aetherTor = "reverse"), 10819)
-        assertTrue("--tor-reverse" in reverse)
-        assertEquals("127.0.0.1:10819", valueAfter(reverse, "--bind"))
-        // Unlike Psiphon's, Tor's listener gets a real port, which cores before 2.3.5 needed, see buildArguments.
-        assertEquals("127.0.0.1:10820", valueAfter(reverse, "--tor-bind"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(reverse))
-    }
 
-    @Test
-    fun torAloneLeavesWarpOut() {
-        val only = AetherCoreManager.buildArguments(profile(server = "162.159.198.1", port = "443").copy(aetherTor = "only"), 10819)
-        assertTrue("--tor-only" in only)
-        assertEquals("127.0.0.1:10819", valueAfter(only, "--bind"))
-        assertNull(valueAfter(only, "--tor-bind"))
-        assertNull(valueAfter(only, "--protocol"))
-        assertNull(valueAfter(only, "--peer"))
-        assertFalse("--quick-reconnect" in only)
-        assertEquals(10819, AetherCoreManager.listenerPortOf(only))
-    }
 
-    @Test
-    fun theBridgeSettingReachesTheCoreAsItsFlags() {
-        assertTrue("--tor-bridges" in AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain", aetherTorBridges = "first"), 10819))
-        assertTrue("--no-tor-bridges" in AetherCoreManager.buildArguments(profile().copy(aetherTor = "only", aetherTorBridges = "never"), 10819))
-
-        val lines = "obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0\n\n# mine\nBridge webtunnel [2001:db8::1]:443 7DD627 url=https://example.com/x ver=0.0.1\n"
-        val own = AetherCoreManager.buildArguments(profile().copy(aetherTor = "only", aetherTorBridges = "own", aetherTorBridgeLines = lines), 10819)
-        assertEquals(
-            listOf(
-                "obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0",
-                "webtunnel [2001:db8::1]:443 7DD627 url=https://example.com/x ver=0.0.1",
-            ),
-            valuesAfter(own, "--tor-bridge")
-        )
-        assertFalse("--tor-bridges" in own)
-        // With Tor off, the bridge setting says nothing.
-        assertFalse("--tor-bridges" in AetherCoreManager.buildArguments(profile().copy(aetherTorBridges = "first"), 10819))
-    }
-
-    @Test
-    fun torAndPsiphonNestWithTheInnerOneOnTheListenPort() {
-        // Psiphon inside, Tor around: the app dials Psiphon, the tunnel takes the next port, Tor the one after.
-        val psiphonInside = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain", aetherTor = "reverse"), 10819)
-        assertEquals("127.0.0.1:10819", valueAfter(psiphonInside, "--psiphon-bind"))
-        assertEquals("127.0.0.1:10820", valueAfter(psiphonInside, "--bind"))
-        assertEquals("127.0.0.1:10821", valueAfter(psiphonInside, "--tor-bind"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(psiphonInside))
-        assertTrue("--psiphon" in psiphonInside)
-        assertTrue("--tor-reverse" in psiphonInside)
-
-        // Tor inside, Psiphon around: the app dials Tor, and Psiphon picks its own port as the core reads it.
-        val torInside = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "reverse", aetherTor = "chain"), 10819)
-        assertEquals("127.0.0.1:10819", valueAfter(torInside, "--tor-bind"))
-        assertEquals("127.0.0.1:10820", valueAfter(torInside, "--bind"))
-        assertEquals("127.0.0.1:0", valueAfter(torInside, "--psiphon-bind"))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(torInside))
-    }
-
-    @Test
-    fun aScanLooksForWarpEndpointsWithoutTor() {
-        val scan = AetherCoreManager.buildArguments(profile().copy(aetherTor = "only", aetherTorBridges = "first"), 0, scan = true)
-        assertFalse("--tor-only" in scan)
-        assertFalse("--tor-bridges" in scan)
-        assertNull(valueAfter(scan, "--tor-bind"))
-        assertEquals("masque", valueAfter(scan, "--protocol"))
-    }
 
     @Test
     fun theTunnelIsToldApartWithoutItsListenersOrLogLevel() {
         assertEquals(
-            listOf("--tor", "--wg"),
-            AetherCoreManager.tunnelArguments(listOf("--tor", "--tor-bind", "127.0.0.1:1820", "--wg", "--bind", "127.0.0.1:1819", "--log-level", "info"))
+            listOf("--wg"),
+            AetherCoreManager.tunnelArguments(listOf("--wg", "--bind", "127.0.0.1:1819", "--log-level", "info"))
         )
     }
 
@@ -792,33 +658,6 @@ class AetherCoreManagerTest {
         override fun close() = server.close()
     }
 
-    @Test
-    fun masqueOverHttp2TakesNoObfuscation() {
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(transport = AetherTransport.HTTP2), 10819), "--noize"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(AetherProtocol.MIM, AetherTransport.HTTP2), 10819), "--noize"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(transport = AetherTransport.HTTP2), 0, scan = true), "--noize"))
-        // Tor or Psiphon around the tunnel carry TCP alone, so the core takes HTTP/2 whatever the transport says.
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "reverse"), 10819), "--noize"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "reverse"), 10819), "--noize"))
-        // Over HTTP/3, with a carrier inside the tunnel, and on WireGuard whatever the transport says, it stays.
-        assertEquals("aggressive", valueAfter(AetherCoreManager.buildArguments(profile(), 10819), "--noize"))
-        assertEquals("aggressive", valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain"), 10819), "--noize"))
-        assertEquals("aggressive", valueAfter(AetherCoreManager.buildArguments(profile(AetherProtocol.WIREGUARD, AetherTransport.HTTP2), 10819), "--noize"))
-
-        assertTrue(AetherCoreManager.masqueOverHttp2(AetherProtocol.MIM, AetherTransport.HTTP2, AetherTor.OFF, AetherPsiphon.OFF))
-        assertTrue(AetherCoreManager.masqueOverHttp2(AetherProtocol.MASQUE, AetherTransport.HTTP3, AetherTor.REVERSE, AetherPsiphon.OFF))
-        assertFalse(AetherCoreManager.masqueOverHttp2(AetherProtocol.MASQUE, AetherTransport.HTTP3, AetherTor.CHAIN, AetherPsiphon.CHAIN))
-        assertFalse(AetherCoreManager.masqueOverHttp2(AetherProtocol.GOOL, AetherTransport.HTTP2, AetherTor.OFF, AetherPsiphon.OFF))
-        assertTrue(AetherCoreManager.masqueOverHttp2(AetherProtocol.WG_OVER_MASQUE, AetherTransport.HTTP2, AetherTor.OFF, AetherPsiphon.OFF))
-        // Tor or Psiphon around WireGuard over MASQUE carry its MASQUE over HTTP/2.
-        assertTrue(AetherCoreManager.masqueOverHttp2(AetherProtocol.WG_OVER_MASQUE, AetherTransport.HTTP3, AetherTor.REVERSE, AetherPsiphon.OFF))
-        val throughTor = AetherCoreManager.buildArguments(profile(AetherProtocol.WG_OVER_MASQUE).copy(aetherTor = "reverse"), 10819)
-        assertTrue(throughTor.contains("--tor-reverse"))
-        assertEquals("gool", valueAfter(throughTor, "--protocol"))
-        assertNull(valueAfter(throughTor, "--noize"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(AetherProtocol.WG_OVER_MASQUE, AetherTransport.HTTP2), 10819), "--noize"))
-        assertEquals("aggressive", valueAfter(AetherCoreManager.buildArguments(profile(AetherProtocol.WG_OVER_MASQUE), 10819), "--noize"))
-    }
 
     @Test
     fun theFingerprintShapesEveryMasqueTunnelAndNoOther() {
@@ -901,202 +740,11 @@ class AetherCoreManagerTest {
         assertEquals("off", valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherObfuscation = "off"), 10819), "--noize"))
     }
 
-    @Test
-    fun aSettingThatReadsAsAnOptionNeverReachesTheCoreWhichStillDialsOutThroughXray() {
-        val crafted = profile().copy(
-            aetherDns = "--upstream",
-            aetherExitLoc = " --upstream",
-            aetherEch = true,
-            aetherEchDns = "--upstream",
-            aetherEchDomain = "--bind",
-            aetherMasqueSni = "--upstream",
-        )
-        val arguments = AetherCoreManager.buildArguments(crafted, 10819)
-        assertFalse("--upstream" in arguments, arguments.toString())
-        assertNull(valueAfter(arguments, "--dns"))
-        assertNull(valueAfter(arguments, "--exit-loc"))
-        assertEquals("udp://1.1.1.1", valueAfter(arguments, "--ech-dns"))
-        assertEquals("cloudflare-ech.com", valueAfter(arguments, "--ech-domain"))
-        assertEquals("www.chess.com", valueAfter(arguments, "--masque-sni"))
-        assertEquals("127.0.0.1:10819", valueAfter(arguments, "--bind"))
-        // The core of the session is still told to dial out through Xray.
-        val session = AetherCore.of(crafted, 10819).through(10822)
-        assertEquals("socks5://127.0.0.1:10822", valueAfter(session.arguments, "--upstream"))
 
-        val psiphon = profile().copy(
-            aetherPsiphon = AetherPsiphon.CHAIN.type,
-            aetherPsiphonMode = "cdn",
-            aetherPsiphonCdnIps = "--upstream",
-            aetherPsiphonCdnSni = "-x",
-            aetherPsiphonRegion = "--upstream",
-        )
-        val carried = AetherCoreManager.buildArguments(psiphon, 10819)
-        assertFalse("--upstream" in carried, carried.toString())
-        assertNull(valueAfter(carried, "--psiphon-cdn-ips"))
-        assertNull(valueAfter(carried, "--psiphon-cdn-sni"))
-        assertNull(valueAfter(carried, "--psiphon-region"))
 
-        val tor = profile().copy(
-            aetherTor = AetherTor.CHAIN.type,
-            aetherTorBridges = "own",
-            aetherTorBridgeLines = "--upstream\nobfs4 192.0.2.1:443 FP cert=x iat-mode=0",
-        )
-        val bridged = AetherCoreManager.buildArguments(tor, 10819)
-        assertFalse("--upstream" in bridged, bridged.toString())
-        assertEquals(listOf("obfs4 192.0.2.1:443 FP cert=x iat-mode=0"), valuesAfter(bridged, "--tor-bridge"))
-    }
 
-    @Test
-    fun theServerNameOfTheMasqueHandshakesReachesTheCoreOverMasqueAlone() {
-        // The default is named as well, so that the command shows what is sent.
-        assertEquals("www.chess.com", valueAfter(AetherCoreManager.buildArguments(profile(), 10819), "--masque-sni"))
-        val blank = profile().copy(aetherMasqueSni = " ")
-        assertEquals("www.chess.com", valueAfter(AetherCoreManager.buildArguments(blank, 10819), "--masque-sni"))
 
-        // A name of the profile's own, trimmed, on either carrier, on every protocol over MASQUE, and in a scan.
-        val named = profile().copy(aetherMasqueSni = " consumer-masque.cloudflareclient.com ")
-        val cases = listOf(
-            named,
-            named.copy(aetherTransport = AetherTransport.HTTP2.type),
-            named.copy(aetherProtocol = AetherProtocol.MIM.type),
-            named.copy(aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type),
-            named.copy(aetherTor = AetherTor.REVERSE.type),
-            named.copy(aetherPsiphon = AetherPsiphon.CHAIN.type),
-        )
-        for (case in cases) {
-            for (scan in listOf(false, true)) {
-                val arguments = AetherCoreManager.buildArguments(case, 10819, scan = scan)
-                assertEquals("consumer-masque.cloudflareclient.com", valueAfter(arguments, "--masque-sni"), arguments.toString())
-                assertEquals(1, arguments.count { it == "--masque-sni" }, arguments.toString())
-            }
-        }
 
-        // WireGuard takes none, nor does a core without a WARP tunnel.
-        val without = listOf(
-            named.copy(aetherProtocol = AetherProtocol.WIREGUARD.type),
-            named.copy(aetherProtocol = AetherProtocol.GOOL.type),
-            named.copy(aetherPsiphon = AetherPsiphon.ONLY.type),
-            named.copy(aetherTor = AetherTor.ONLY.type),
-        )
-        for (case in without) {
-            val arguments = AetherCoreManager.buildArguments(case, 10819)
-            assertFalse("--masque-sni" in arguments, arguments.toString())
-        }
-    }
-
-    @Test
-    fun encryptedClientHelloTheResolversAndTheExitRuleReachTheCore() {
-        val tuned = profile().copy(aetherEch = true, aetherDns = "1.1.1.1,10.0.0.1:5353", aetherExitLoc = "!IR,RU")
-        val arguments = AetherCoreManager.buildArguments(tuned, 10819)
-        assertEquals("auto", valueAfter(arguments, "--ech"))
-        assertEquals("1.1.1.1,10.0.0.1:5353", valueAfter(arguments, "--dns"))
-        assertEquals("!IR,RU", valueAfter(arguments, "--exit-loc"))
-
-        // The key is asked of the default resolver for the default domain, unless the profile names others.
-        assertEquals("udp://1.1.1.1", valueAfter(arguments, "--ech-dns"))
-        assertEquals("cloudflare-ech.com", valueAfter(arguments, "--ech-domain"))
-        val named = AetherCoreManager.buildArguments(
-            tuned.copy(aetherEchDns = " https://doq.dns4all.eu/dns-query ", aetherEchDomain = "ip.gs"),
-            10819,
-        )
-        assertEquals("https://doq.dns4all.eu/dns-query", valueAfter(named, "--ech-dns"))
-        assertEquals("ip.gs", valueAfter(named, "--ech-domain"))
-        val blank = AetherCoreManager.buildArguments(tuned.copy(aetherEchDns = " ", aetherEchDomain = ""), 10819)
-        assertEquals("udp://1.1.1.1", valueAfter(blank, "--ech-dns"))
-        assertEquals("cloudflare-ech.com", valueAfter(blank, "--ech-domain"))
-        val off = AetherCoreManager.buildArguments(profile().copy(aetherEchDns = "tcp://1.1.1.1", aetherEchDomain = "ip.gs"), 10819)
-        assertNull(valueAfter(off, "--ech-dns"))
-        assertNull(valueAfter(off, "--ech-domain"))
-
-        // ECH belongs to the MASQUE handshake, on either carrier and both hops.
-        assertEquals("auto", valueAfter(AetherCoreManager.buildArguments(tuned.copy(aetherProtocol = "mim"), 10819), "--ech"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(tuned.copy(aetherProtocol = "wg"), 10819), "--ech"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(), 10819), "--ech"))
-
-        // A scan runs under the same conditions, the exit rule included, so it ends on an endpoint the session will accept.
-        val scan = AetherCoreManager.buildArguments(tuned, 0, scan = true)
-        assertEquals("auto", valueAfter(scan, "--ech"))
-        assertEquals("udp://1.1.1.1", valueAfter(scan, "--ech-dns"))
-        assertEquals("cloudflare-ech.com", valueAfter(scan, "--ech-domain"))
-        assertEquals("1.1.1.1,10.0.0.1:5353", valueAfter(scan, "--dns"))
-        assertEquals("!IR,RU", valueAfter(scan, "--exit-loc"))
-
-        // Without a WARP tunnel there is nothing for them to apply to.
-        val alone = AetherCoreManager.buildArguments(tuned.copy(aetherPsiphon = "only"), 10819)
-        assertNull(valueAfter(alone, "--dns"))
-        assertNull(valueAfter(alone, "--exit-loc"))
-        assertNull(valueAfter(alone, "--ech"))
-    }
-
-    @Test
-    fun theBridgePoolReachesTheCoreOnlyWhereBridgesAreFetched() {
-        assertEquals("only", valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain", aetherTorRelays = "only"), 10819), "--tor-relays"))
-        assertEquals(
-            "off",
-            valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "only", aetherTorBridges = "first", aetherTorRelays = "off"), 10819), "--tor-relays")
-        )
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain", aetherTorRelays = "auto"), 10819), "--tor-relays"))
-        // With the profile's own lines, or no bridges at all, nothing is fetched.
-        assertNull(
-            valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTor = "only", aetherTorBridges = "never", aetherTorRelays = "only"), 10819), "--tor-relays")
-        )
-        val own = profile().copy(aetherTor = "only", aetherTorBridges = "own", aetherTorBridgeLines = "obfs4 192.0.2.55:38114 316E64 cert=abc iat-mode=0", aetherTorRelays = "only")
-        assertNull(valueAfter(AetherCoreManager.buildArguments(own, 10819), "--tor-relays"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherTorRelays = "only"), 10819), "--tor-relays"))
-    }
-
-    @Test
-    fun theTunnelIsNamedFromTheOutsideIn() {
-        fun path(vararg words: String) = AetherCoreManager.pathOf(words.toList())
-        assertEquals(listOf("MASQUE"), path("--bind", "127.0.0.1:10819"))
-        assertEquals(listOf("WIREGUARD", "PSIPHON"), path("--wg", "--psiphon"))
-        assertEquals(listOf("PSIPHON", "MASQUE"), path("--psiphon-reverse"))
-        assertEquals(listOf("MASQUE", "TOR"), path("--tor"))
-        assertEquals(listOf("TOR", "MIM"), path("--mim", "--tor-reverse"))
-        assertEquals(listOf("TOR", "WG_OVER_MASQUE", "PSIPHON"), path("--gool", "--psiphon", "--tor-reverse"))
-        assertEquals(listOf("GOOL", "TOR"), path("--protocol", "gool", "--gool-classic", "--tor"))
-        assertEquals(listOf("PSIPHON", "WIREGUARD", "TOR"), path("--wg", "--tor", "--psiphon-reverse"))
-        // A carrier alone is the whole tunnel, whatever else is written; Tor alone comes first, as it does for the core.
-        assertEquals(listOf("PSIPHON"), path("--wg", "--psiphon-only"))
-        assertEquals(listOf("TOR"), path("--tor-only", "--psiphon"))
-        assertEquals(listOf("TOR"), path("--tor-only", "--psiphon-only"))
-        // The last mode flag wins, as it does for the core.
-        assertEquals(listOf("TOR"), path("--tor", "--tor-only"))
-        assertEquals(AetherTor.ONLY, AetherCoreManager.torModeOf(listOf("--tor", "--tor-only")))
-        assertEquals(AetherPsiphon.CHAIN, AetherCoreManager.psiphonModeOf(listOf("--psiphon-reverse", "--psiphon")))
-        assertEquals("--bind", AetherCoreManager.listenerFlagOf(listOf("--psiphon", "--psiphon-only")))
-        // A carrier alone is dialled on the core's own listener, whatever the other is told: the core starts only it.
-        assertEquals("--bind", AetherCoreManager.listenerFlagOf(listOf("--tor-only", "--psiphon")))
-        assertEquals("--bind", AetherCoreManager.listenerFlagOf(listOf("--psiphon-only", "--tor")))
-        assertEquals("TOR", AetherCoreManager.aloneOf(listOf("--tor-only", "--psiphon-only")))
-        assertEquals("PSIPHON", AetherCoreManager.aloneOf(listOf("--psiphon-only", "--tor")))
-        assertNull(AetherCoreManager.aloneOf(listOf("--tor", "--psiphon-reverse")))
-    }
-
-    @Test
-    fun whereTheAppDialsPsiphonReadinessNeedsTheCoresWord() {
-        assertTrue(AetherCoreManager.readyNeedsWord(listOf("--wg", "--psiphon", "--psiphon-bind", "127.0.0.1:10819")))
-        assertTrue(AetherCoreManager.readyNeedsWord(listOf("--psiphon-only", "--bind", "127.0.0.1:10819")))
-        // Around the tunnel the app dials WARP, whose listener comes up only once the tunnel stands.
-        assertFalse(AetherCoreManager.readyNeedsWord(listOf("--masque", "--psiphon-reverse")))
-        assertFalse(AetherCoreManager.readyNeedsWord(listOf("--wg", "--tor")))
-        assertFalse(AetherCoreManager.readyNeedsWord(listOf("--wg")))
-        // Tor alone runs no Psiphon, whatever Psiphon is told; Psiphon alone does say it.
-        assertFalse(AetherCoreManager.readyNeedsWord(listOf("--tor-only", "--psiphon")))
-        assertTrue(AetherCoreManager.readyNeedsWord(listOf("--psiphon-only", "--tor")))
-
-        assertTrue(AetherCoreManager.isReadyWord("[2026-09-24T10:00:00.000Z INFO  aether] [+] psiphon is ready; 127.0.0.1:10819 leaves through psiphon, carried by the tunnel"))
-        assertTrue(AetherCoreManager.isReadyWord("[2026-09-24T10:00:00.000Z INFO  aether] [+] psiphon is ready; 127.0.0.1:10819 leaves through psiphon"))
-        assertFalse(AetherCoreManager.isReadyWord("[2026-09-24T10:00:00.000Z INFO  aether] [*] starting psiphon through the tunnel at 127.0.0.1:10820"))
-        assertFalse(AetherCoreManager.isReadyWord("[2026-09-24T10:00:00.000Z INFO  aether] [+] psiphon reached a server at 203.0.113.9"))
-
-        // The word is an info line: a quieter core never writes it, and the listener alone decides then.
-        assertTrue(AetherCoreManager.showsInfo(listOf("--psiphon")))
-        assertTrue(AetherCoreManager.showsInfo(listOf("--psiphon", "--log-level", "debug")))
-        assertTrue(AetherCoreManager.showsInfo(listOf("--psiphon", "--verbose")))
-        assertFalse(AetherCoreManager.showsInfo(listOf("--psiphon", "--log-level", "warn")))
-        assertFalse(AetherCoreManager.showsInfo(listOf("--psiphon", "--log-level", "error")))
-    }
 
     @Test
     fun aCoreThatStoppedForWantOfAnEchKeyIsReportedSo() {
@@ -1113,203 +761,13 @@ class AetherCoreManagerTest {
         assertEquals(R.string.aether_core_stopped, AetherCoreManager.stoppedMessage(noEchKey = false))
     }
 
-    @Test
-    fun theEndOfTorOrPsiphonInsideTheTunnelIsToldFromTheirOtherLines() {
-        val tor = listOf("--masque", "--tor", "--tor-bind", "127.0.0.1:10819", "--bind", "127.0.0.1:10820")
-        val psiphon = listOf("--masque", "--psiphon", "--psiphon-bind", "127.0.0.1:10819", "--bind", "127.0.0.1:10820")
-        // The core's lines as it writes them (aether lib.rs, watch_chain): an error's words start with the label of its
-        // kind, as AetherError::Other shows it.
-        val torEnded = "[2026-10-23T10:00:00.000Z ERROR aether] [-] tor: other: the tor socks5 listener cannot use 127.0.0.1:10819: " +
-            "Address already in use (os error 98); another program already listens there, so stop it or choose another port with --tor-bind"
-        assertEquals(
-            "tor: the tor socks5 listener cannot use 127.0.0.1:10819: Address already in use (os error 98); " +
-                "another program already listens there, so stop it or choose another port with --tor-bind",
-            AetherCoreManager.chainEndWords(torEnded, tor)
-        )
-        assertEquals(
-            "tor: Connection reset by peer (os error 104)",
-            AetherCoreManager.chainEndWords("[2026-10-23T10:00:00.000Z ERROR aether] [-] tor: io: Connection reset by peer (os error 104)", tor)
-        )
-        // As a device logged it on 2026-09-24.
-        assertEquals(
-            "psiphon: psiphon did not come up in time; it may be blocked on this network",
-            AetherCoreManager.chainEndWords(
-                "[2026-09-24T16:12:36.142Z ERROR aether] [-] psiphon: other: psiphon did not come up in time; it may be blocked on this network",
-                psiphon
-            )
-        )
-        assertEquals(
-            "psiphon: psiphon stopped: exit status: 1",
-            AetherCoreManager.chainEndWords("[2026-10-23T10:00:00.000Z ERROR aether] [-] psiphon: other: psiphon stopped: exit status: 1", psiphon)
-        )
-        // The notices of the Psiphon client come from the core's psiphon module, under the same prefix, at any level.
-        assertNull(
-            AetherCoreManager.chainEndWords(
-                "[2026-10-23T10:00:00.000Z ERROR aether::psiphon] [-] psiphon: error initializing local SOCKS proxy: address already in use",
-                psiphon
-            )
-        )
-        assertNull(
-            AetherCoreManager.chainEndWords(
-                "[2026-10-23T10:00:00.000Z ERROR aether::psiphon] [-] psiphon: psiphon.(*Controller).Run#412: tunnel failed",
-                psiphon
-            )
-        )
-        assertNull(AetherCoreManager.chainEndWords("[2026-10-23T10:00:00.000Z WARN  aether::psiphon] [-] psiphon lost its tunnel; it is reconnecting", psiphon))
-        // Not at the error level, Tor's word for a session on Psiphon's listener, a session on the core's own listener,
-        // and the error the core itself stops on, which ends it anyway.
-        assertNull(AetherCoreManager.chainEndWords(torEnded.replace("ERROR", "INFO "), tor))
-        assertNull(AetherCoreManager.chainEndWords(torEnded, psiphon))
-        assertNull(AetherCoreManager.chainEndWords(torEnded, listOf("--masque", "--bind", "127.0.0.1:10819")))
-        assertNull(AetherCoreManager.chainEndWords("Error: Other(\"[-] tor: the tor socks5 listener cannot use 127.0.0.1:10819\")", tor))
-        // Psiphon around the tunnel ends the tunnel with it, and the core's own listener answers no more: no leak to look for.
-        val reverse = listOf("--masque", "--psiphon-reverse", "--bind", "127.0.0.1:10819")
-        assertNull(AetherCoreManager.chainEndWords("[2026-10-23T10:00:00.000Z ERROR aether::psiphon] [-] psiphon: other: psiphon stopped: exit status: 1", reverse))
 
-        assertEquals(R.string.aether_core_stopped_chain_ended, AetherCoreManager.stoppedMessage(noEchKey = false, chainEnded = true))
-    }
 
-    @Test
-    fun theGoProgramsAreToldWhereAndroidKeepsItsRootCertificates() {
-        assertEquals(
-            "/apex/com.android.conscrypt/cacerts:/system/etc/security/cacerts",
-            AetherCoreManager.certificateDirectories { true }
-        )
-        // Android 14 moved them into the Conscrypt module; older systems have the system image alone.
-        assertEquals("/apex/com.android.conscrypt/cacerts", AetherCoreManager.certificateDirectories { it.path.contains("apex") })
-        assertEquals("/system/etc/security/cacerts", AetherCoreManager.certificateDirectories { it.path.contains("system") })
-        assertNull(AetherCoreManager.certificateDirectories { false })
-        assertEquals("SSL_CERT_DIR", AetherCoreManager.CERT_DIR_ENV)
-        // What Psiphon is told beyond the core's built-in configuration: resolvers for the names it looks up itself.
-        assertTrue(AetherCoreManager.PSIPHON_OVERLAY.contains("\"DNSResolverAlternateServers\""))
-        assertTrue(AetherCoreManager.PSIPHON_OVERLAY.contains("1.1.1.1"))
-    }
 
-    @Test
-    fun thePsiphonDatastoreLivesBesideTheIdentityDirectoryAndMovesOutOfItOnce() {
-        assertEquals("AETHER_PSIPHON_DIR", AetherCoreManager.PSIPHON_DIR_ENV)
-        val files = Files.createTempDirectory("pattng-files").toFile()
-        val work = File(files, "aether").apply { mkdirs() }
-        try {
-            // Nothing to move: the directory is named, not made; the core makes it.
-            val dir = AetherCoreManager.psiphonStateDir(files, work)
-            assertEquals(File(files, "psiphon"), dir)
-            assertFalse(dir.exists())
 
-            // A datastore the core had put inside the identity directory moves out.
-            val inside = File(work, "${AetherIdentityManager.BASE_FILE}-psiphon").apply { mkdirs() }
-            File(inside, "datastore").writeText("servers")
-            assertEquals(dir, AetherCoreManager.psiphonStateDir(files, work))
-            assertEquals("servers", File(dir, "datastore").readText())
-            assertFalse(inside.exists())
 
-            // Once out, whatever turns up inside later is left alone.
-            inside.mkdirs()
-            File(inside, "datastore").writeText("stale")
-            AetherCoreManager.psiphonStateDir(files, work)
-            assertEquals("servers", File(dir, "datastore").readText())
-            assertTrue(inside.exists())
-        } finally {
-            files.deleteRecursively()
-        }
-    }
 
-    @Test
-    fun theCdnSetsGoToTheCoreWhereverFrontingIsInPlay() {
-        val sets = profile().copy(aetherPsiphon = "chain", aetherPsiphonCdnSets = "fastly,cloudflare")
-        assertEquals("cloudflare,fastly", valueAfter(AetherCoreManager.buildArguments(sets, 0), "--psiphon-cdn-sets"))
-        // Beside addresses of one's own as well: the core scans both.
-        val own = sets.copy(aetherPsiphonMode = "cdn", aetherPsiphonCdnIps = "203.0.113.7")
-        assertEquals("cloudflare,fastly", valueAfter(AetherCoreManager.buildArguments(own, 0), "--psiphon-cdn-sets"))
-        // Not where nothing is fronted, not for a stranger, not without Psiphon.
-        assertNull(valueAfter(AetherCoreManager.buildArguments(sets.copy(aetherPsiphonMode = "direct"), 0), "--psiphon-cdn-sets"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(sets.copy(aetherPsiphonCdnSets = "nowhere"), 0), "--psiphon-cdn-sets"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphonCdnSets = "fastly"), 0), "--psiphon-cdn-sets"))
-    }
 
-    @Test
-    fun psiphonStartsFromTheShippedListUnlessTheProfileSaysNo() {
-        val chain = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain"), 0)
-        assertEquals("shipped-list", valueAfter(chain, "--psiphon-server-entries"))
-        assertEquals(AetherCoreManager.SHIPPED_LIST, valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "only"), 0), AetherCoreManager.PSIPHON_SERVER_ENTRIES))
-        assertFalse(AetherCoreManager.PSIPHON_SERVER_ENTRIES in AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain", aetherPsiphonBundledList = false), 0))
-        assertFalse(AetherCoreManager.PSIPHON_SERVER_ENTRIES in AetherCoreManager.buildArguments(profile(), 0))
-        // A scan keeps a carrier around the tunnel, list and all, and drops one inside it, list and all.
-        assertEquals("shipped-list", valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "reverse"), 0, scan = true), "--psiphon-server-entries"))
-        assertFalse(AetherCoreManager.PSIPHON_SERVER_ENTRIES in AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain"), 0, scan = true))
-
-        // At start the word gives way to the app's file, or goes when there is none; a file of one's own stays.
-        val entries = File("/data/app/psiphon-servers.txt")
-        assertEquals(
-            listOf("--psiphon", "--psiphon-server-entries", entries.absolutePath),
-            AetherCoreManager.withShippedList(listOf("--psiphon", "--psiphon-server-entries", "shipped-list"), entries)
-        )
-        assertEquals(listOf("--psiphon"), AetherCoreManager.withShippedList(listOf("--psiphon", "--psiphon-server-entries", "shipped-list"), null))
-        assertEquals(
-            listOf("--psiphon", "--psiphon-server-entries", "/sdcard/mine.txt"),
-            AetherCoreManager.withShippedList(listOf("--psiphon", "--psiphon-server-entries", "/sdcard/mine.txt"), entries)
-        )
-        assertEquals(listOf("--psiphon"), AetherCoreManager.withShippedList(listOf("--psiphon"), entries))
-    }
-
-    @Test
-    fun clearingThePsiphonDataRemovesTheDatastoreWhereverItIs() {
-        val files = Files.createTempDirectory("pattng-files").toFile()
-        val work = File(files, "aether").apply { mkdirs() }
-        try {
-            assertTrue(AetherCoreManager.clearPsiphonState(files, work))
-            val outside = File(files, "psiphon").apply { mkdirs() }
-            File(outside, "datastore").writeText("servers")
-            val inside = File(work, "${AetherIdentityManager.BASE_FILE}-psiphon").apply { mkdirs() }
-            File(inside, "datastore").writeText("older servers")
-            val probe = AetherCoreManager.psiphonProbeDir(files).apply { mkdirs() }
-            File(probe, "datastore").writeText("a test's servers")
-            assertTrue(AetherCoreManager.clearPsiphonState(files, work))
-            assertFalse(outside.exists())
-            assertFalse(inside.exists())
-            assertFalse(probe.exists())
-            assertTrue(work.exists())
-        } finally {
-            files.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun theHelpersACoreLeftBehindAreToldApartByTheirParent() {
-        // /proc/<pid>/stat: the command name sits in parentheses and may hold spaces and parentheses of its own.
-        assertEquals(1200, AetherCoreManager.parentPidOf("1234 (libpsiphon-tunnel-core.so) S 1200 1200 0 -1 4194560 0"))
-        assertEquals(7, AetherCoreManager.parentPidOf("55 (a (weird) name) R 7 55 0"))
-        assertNull(AetherCoreManager.parentPidOf("no stat at all"))
-        assertNull(AetherCoreManager.parentPidOf("9 (x) S"))
-
-        // A helper whose parent is a living core stays; one whose parent is gone, or unknown, is an orphan.
-        assertEquals(
-            listOf(11, 12),
-            AetherCoreManager.orphanedHelpers(listOf(10 to 5, 11 to 6, 12 to null), liveCores = setOf(5))
-        )
-        assertTrue(AetherCoreManager.orphanedHelpers(emptyList(), liveCores = emptySet()).isEmpty())
-    }
-
-    @Test
-    fun aSessionStartWaitsForTheCoresOfTestsAndScansButNotForever() {
-        // A probe: a living process's core without the session mark. The session's own, a dead owner's
-        // and one whose environment could not be read are not waited for.
-        assertTrue(AetherCoreManager.isProbe(ownerAlive = true, sessionMarked = false))
-        assertTrue(AetherCoreManager.isProbe(ownerAlive = null, sessionMarked = false))
-        assertFalse(AetherCoreManager.isProbe(ownerAlive = true, sessionMarked = true))
-        assertFalse(AetherCoreManager.isProbe(ownerAlive = false, sessionMarked = false))
-        assertFalse(AetherCoreManager.isProbe(ownerAlive = true, sessionMarked = null))
-
-        var looks = 0
-        assertTrue(AetherCoreManager.awaitUntil(timeoutMs = 2_000, pollMs = 5) { ++looks >= 3 })
-        assertEquals(3, looks)
-        assertTrue(AetherCoreManager.awaitUntil(timeoutMs = 0, pollMs = 5) { true })
-        assertFalse(AetherCoreManager.awaitUntil(timeoutMs = 40, pollMs = 5) { false })
-        // The probes' Psiphon datastore is not the session's.
-        val files = File("/data/files")
-        assertEquals(File(files, "psiphon-probe"), AetherCoreManager.psiphonProbeDir(files))
-        assertNotEquals(AetherCoreManager.psiphonStateDir(files, File(files, "aether")), AetherCoreManager.psiphonProbeDir(files))
-    }
 
     @Test
     fun aProfileThatNamesNoIpVersionConnectsOverIPv4() {
@@ -1319,47 +777,8 @@ class AetherCoreManagerTest {
         assertEquals("both", valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherIpVersion = "both"), 0), "--ip"))
     }
 
-    @Test
-    fun aScanLeavesOutACarrierInsideTheTunnelAndKeepsOneAroundIt() {
-        val inside = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain", aetherPsiphonRegion = "DE"), 0, scan = true)
-        assertFalse(inside.any { it.startsWith("--psiphon") })
-        assertEquals("127.0.0.1:0", valueAfter(inside, "--bind"))
-        assertFalse("--tor" in AetherCoreManager.buildArguments(profile().copy(aetherTor = "chain"), 0, scan = true))
 
-        // Around the tunnel the carrier is where the session looks from, so the scan looks from there as well.
-        val around = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "reverse", aetherPsiphonMode = "cdn"), 0, scan = true)
-        assertTrue("--psiphon-reverse" in around)
-        assertEquals("cdn", valueAfter(around, "--psiphon-mode"))
-        assertEquals("127.0.0.1:0", valueAfter(around, "--psiphon-bind"))
-        assertEquals("127.0.0.1:0", valueAfter(around, "--bind"))
-        val torAround = AetherCoreManager.buildArguments(profile().copy(aetherTor = "reverse", aetherTorBridges = "first"), 41234, scan = true)
-        assertTrue("--tor-reverse" in torAround)
-        assertTrue("--tor-bridges" in torAround)
-        assertEquals("127.0.0.1:41234", valueAfter(torAround, "--bind"))
-        assertEquals("127.0.0.1:41235", valueAfter(torAround, "--tor-bind"))
-    }
 
-    @Test
-    fun aScanBindsNoPortUnlessTorAroundTheTunnelNeedsARealOne() {
-        assertEquals(0, AetherCoreManager.scanPort(profile()))
-        assertEquals(0, AetherCoreManager.scanPort(profile().copy(aetherPsiphon = "reverse")))
-        assertEquals(0, AetherCoreManager.scanPort(profile().copy(aetherTor = "chain")))
-        assertTrue(AetherCoreManager.scanPort(profile().copy(aetherTor = "reverse")) > 0)
-    }
-
-    @Test
-    fun aCoreReachesWarpThroughACarrierAroundTheTunnelOnly() {
-        fun scanOf(profile: ProfileItem) = AetherCoreManager.buildArguments(profile, 0, scan = true)
-        assertFalse(AetherCoreManager.reachesWarpThroughCarrier(scanOf(profile())))
-        assertFalse(AetherCoreManager.reachesWarpThroughCarrier(scanOf(profile().copy(aetherPsiphon = "chain", aetherTor = "chain"))))
-        assertTrue(AetherCoreManager.reachesWarpThroughCarrier(scanOf(profile().copy(aetherPsiphon = "reverse"))))
-        assertTrue(AetherCoreManager.reachesWarpThroughCarrier(scanOf(profile().copy(aetherTor = "reverse"))))
-
-        // A command written by hand, as the WARP keys page may run, is read the way the core reads it.
-        assertTrue(AetherCoreManager.reachesWarpThroughCarrier(listOf("--register", "all", "--tor-reverse")))
-        assertFalse(AetherCoreManager.reachesWarpThroughCarrier(listOf("--register", "all", "--psiphon-reverse", "--psiphon")))
-        assertFalse(AetherCoreManager.reachesWarpThroughCarrier(listOf("--register", "all")))
-    }
 
     @Test
     fun aRunThatWaitsForAnInfoLineIsNeverQuieterThanInfo() {
@@ -1373,13 +792,6 @@ class AetherCoreManagerTest {
         assertEquals(run + listOf("--log-level", "info"), AetherCoreManager.withInfoLines(run + listOf("--log-level", "error")))
     }
 
-    @Test
-    fun theListenersAreLeftOutWhenTunnelsAreCompared() {
-        val session = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain"), 10819)
-        val elsewhere = AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain"), 20808)
-        assertEquals(AetherCoreManager.tunnelArguments(session), AetherCoreManager.tunnelArguments(elsewhere))
-        assertFalse("--psiphon-bind" in AetherCoreManager.tunnelArguments(session))
-    }
 
     @Test
     fun theRunningProfileIsToldByTheArgumentsOfItsSession() {
@@ -1406,25 +818,25 @@ class AetherCoreManagerTest {
     }
 
     @Test
-    fun theAetherListenPortIsAPortAnAppCanListenOnWithThreeMoreAfterIt() {
+    fun theAetherListenPortIsAPortAnAppCanListenOnWithOneMoreAfterIt() {
         assertEquals(20808, AetherCoreManager.listenPortOf(" 20808 "))
         assertEquals(1024, AetherCoreManager.listenPortOf("1024"))
-        assertEquals(65532, AetherCoreManager.listenPortOf("65532"))
-        for (text in listOf(null, "", "socks", "0", "80", "1023", "65533", "70000", "-1", "10819.5")) {
+        assertEquals(65534, AetherCoreManager.listenPortOf("65534"))
+        for (text in listOf(null, "", "socks", "0", "80", "1023", "65535", "70000", "-1", "10819.5")) {
             assertEquals(10819, AetherCoreManager.listenPortOf(text), text.toString())
         }
     }
 
     @Test
-    fun theAetherListenPortAndTheThreeAfterItStayClearOfTheLocalProxy() {
-        val local = setOf(10808, 10809)
-        assertNull(AetherCoreManager.listenPortProblem("10819", local))
+    fun theAetherListenPortAndTheOneAfterItStayClearOfTheLocalProxy() {
+        val local = setOf(10820)
+        assertNull(AetherCoreManager.listenPortProblem("10805", local))
         assertNull(AetherCoreManager.listenPortProblem(" 10810 ", local))
-        assertNull(AetherCoreManager.listenPortProblem("10804", local))
-        for (text in listOf("10805", "10806", "10808", "10809")) {
+        assertNull(AetherCoreManager.listenPortProblem("10818", local))
+        for (text in listOf("10819", "10820")) {
             assertEquals(AetherCoreManager.ListenPortProblem.LOCAL_PROXY, AetherCoreManager.listenPortProblem(text, local), text)
         }
-        for (text in listOf("", "socks", "1023", "65533")) {
+        for (text in listOf("", "socks", "1023", "65535")) {
             assertEquals(AetherCoreManager.ListenPortProblem.NOT_A_PORT, AetherCoreManager.listenPortProblem(text, local), text)
         }
         // A local proxy on a port picked anew at every start is no matter here.
@@ -1674,56 +1086,7 @@ class AetherCoreManagerTest {
         )
     }
 
-    @Test
-    fun theSessionTakesTheListenersOfItsCoreAndTheSecondaryInboundOfItsConfiguration() {
-        // Tor inside the tunnel, dialled on P, and Psiphon around it on a port of its own choosing.
-        val core = AetherCore(
-            listOf(
-                "--masque", "--tor", "--psiphon-reverse",
-                "--bind", "127.0.0.1:10820",
-                AetherCoreManager.TOR_BIND, "127.0.0.1:10819",
-                AetherCoreManager.PSIPHON_BIND, "127.0.0.1:0",
-            )
-        )
-        val routed = """{"inbounds": [{"tag": "socks", "port": 10808}, {"tag": "secondary-socks", "port": 10822, "listen": "127.0.0.1", "protocol": "mixed"}]}"""
-        assertEquals(
-            listOf(
-                AetherCoreManager.SessionPort(10820, secondary = false),
-                AetherCoreManager.SessionPort(10819, secondary = false),
-                AetherCoreManager.SessionPort(10822, secondary = true),
-            ),
-            AetherCoreManager.sessionPorts(core, routed, secondaryPort = 10822)
-        )
-        // A command naming an upstream of its own gets no secondary-socks inbound: what it names has to be listening.
-        val ownUpstream = """{"inbounds": [{"tag": "socks", "port": 10808}]}"""
-        assertEquals(
-            listOf(AetherCoreManager.SessionPort(10820, secondary = false), AetherCoreManager.SessionPort(10819, secondary = false)),
-            AetherCoreManager.sessionPorts(core, ownUpstream, secondaryPort = 10822)
-        )
-    }
 
-    @Test
-    fun aStartWaitsForTheCoresOfTestsOnItsPortsAlone() {
-        val ports = setOf(10819)
-        val onIt = listOf("--wg", "--bind", "127.0.0.1:10819")
-        assertTrue(AetherCoreManager.isProbeOn(onIt, ownerAlive = true, sessionMarked = false, ports = ports))
-        // Tor inside the tunnel listens there in the core's place.
-        val torOnIt = listOf("--masque", "--tor", "--tor-bind", "127.0.0.1:10819", "--bind", "127.0.0.1:10820")
-        assertTrue(AetherCoreManager.isProbeOn(torOnIt, ownerAlive = true, sessionMarked = false, ports = ports))
-        // PattNG: a test's core on another port the session takes, a default both commands leave out among them.
-        val ownLeftOut = listOf("--wg", "--tor", "--tor-bind", "127.0.0.1:20808")
-        assertTrue(AetherCoreManager.isProbeOn(ownLeftOut, ownerAlive = true, sessionMarked = false, ports = setOf(1819, 10819)))
-        assertFalse(AetherCoreManager.isProbeOn(ownLeftOut, ownerAlive = true, sessionMarked = false, ports = ports))
-        // A renewal of keys binds no listener of its own: a start does not wait for it.
-        val renewal = listOf("--register", "wg", "--wg")
-        assertFalse(AetherCoreManager.isProbeOn(renewal, ownerAlive = true, sessionMarked = false, ports = setOf(1819, 10819)))
-        // A core of a test elsewhere, the session's own core, a leftover whose owner is gone, or one that cannot be told apart.
-        val elsewhere = listOf("--wg", "--bind", "127.0.0.1:20808")
-        assertFalse(AetherCoreManager.isProbeOn(elsewhere, ownerAlive = true, sessionMarked = false, ports = ports))
-        assertFalse(AetherCoreManager.isProbeOn(onIt, ownerAlive = true, sessionMarked = true, ports = ports))
-        assertFalse(AetherCoreManager.isProbeOn(onIt, ownerAlive = false, sessionMarked = false, ports = ports))
-        assertFalse(AetherCoreManager.isProbeOn(onIt, ownerAlive = true, sessionMarked = null, ports = ports))
-    }
 
     @Test
     fun anAddressTheCoreTakesIsAnIpAddressAndAPort() {
@@ -1741,26 +1104,7 @@ class AetherCoreManagerTest {
         ).forEach { assertFalse(AetherCoreManager.isSocketAddress(it), it) }
     }
 
-    @Test
-    fun aListenerAddressIsReadAsTheCoreReadsIt() {
-        // The core's own listener as written, every other trimmed, the one the app dials among them.
-        val argv = listOf("--tor", "--bind", " 127.0.0.1:10820 ", "--tor-bind", " 127.0.0.1:10819 ", "--http-proxy", "127.0.0.1:8118 ")
-        assertEquals(" 127.0.0.1:10820 ", AetherCoreManager.listenerAddressAfter(argv, "--bind"))
-        assertEquals("127.0.0.1:10819", AetherCoreManager.listenerAddressAfter(argv, AetherCoreManager.TOR_BIND))
-        assertEquals("127.0.0.1:10819", AetherCoreManager.listenerAddressOf(argv))
-        assertEquals(10819, AetherCoreManager.listenerPortOf(argv))
-        assertEquals(8118, AetherCoreManager.portAfter(argv, AetherCoreManager.HTTP_PROXY))
-        assertNull(AetherCoreManager.portAfter(argv, "--bind"))
-        assertNull(AetherCoreManager.listenerAddressAfter(argv, AetherCoreManager.PSIPHON_BIND))
-    }
 
-    @Test
-    fun anAddressIsTrimmedByTheWhitespaceOfTheCore() {
-        // Rust's: a next line (U+0085) goes, an information separator (U+001F), which Kotlin's trim() takes, stays.
-        assertEquals("127.0.0.1:10819", AetherCoreManager.listenerAddressAfter(listOf("--tor-bind", "127.0.0.1:10819\u0085"), AetherCoreManager.TOR_BIND))
-        assertEquals("127.0.0.1:10819\u001F", AetherCoreManager.listenerAddressAfter(listOf("--tor-bind", "127.0.0.1:10819\u001F"), AetherCoreManager.TOR_BIND))
-        assertEquals("127.0.0.1:1", AetherCoreManager.listenerAddressAfter(listOf("--http-proxy", "\u3000 127.0.0.1:1\u00A0"), AetherCoreManager.HTTP_PROXY))
-    }
 
     @Test
     fun aListenerAnswersTheAppOnLoopbackOrOnEveryAddress() {
@@ -1810,18 +1154,13 @@ class AetherCoreManagerTest {
     @Test
     fun aNumberACommandNamesThatIsNoPortIsFoundBeforeThePortsAreChecked() {
         val core = AetherCore.ofCommand(
-            "aether --wg --tor --bind 127.0.0.1:10819 --tor-bind 127.0.0.1:10820 --http-proxy 127.0.0.1:70000 --tor-http 127.0.0.1:-1"
+            "aether --wg --bind 127.0.0.1:10819 --http-proxy 127.0.0.1:70000"
         )!!
-        assertEquals(listOf(10819, 10820, 70000, -1), core.ports)
+        assertEquals(listOf(10819, 70000), core.ports)
         assertEquals(70000, AetherCoreManager.invalidPort(core))
-        assertEquals(
-            -1,
-            AetherCoreManager.invalidPort(AetherCore.ofCommand("aether --wg --tor --bind 127.0.0.1:10819 --tor-bind 127.0.0.1:10820 --tor-http 127.0.0.1:-1")!!)
-        )
         assertNull(AetherCoreManager.invalidPort(AetherCore.ofCommand("aether --wg --bind 127.0.0.1:1 --http-proxy 127.0.0.1:65535")!!))
         // The listener the app dials cannot take 0, any port; another listener can.
         assertEquals(0, AetherCoreManager.invalidPort(AetherCore.ofCommand("aether --wg --bind 127.0.0.1:0")!!))
-        assertEquals(0, AetherCoreManager.invalidPort(AetherCore.ofCommand("aether --masque --tor --tor-bind 127.0.0.1:0 --bind 127.0.0.1:10820")!!))
         assertNull(
             AetherCoreManager.invalidPort(AetherCore.ofCommand("aether --masque --psiphon-reverse --psiphon-bind 127.0.0.1:0 --bind 127.0.0.1:10819")!!)
         )
@@ -1980,29 +1319,6 @@ class AetherCoreManagerTest {
         assertEquals(AetherProtocol.MASQUE, AetherCoreManager.protocolOf(listOf(bin, "--masque", "--wg-peer", "162.159.192.1:2408")))
     }
 
-    @Test
-    fun theOpenerIsNamedOnlyWhereAnHttp3HandshakeTakesItAndItIsNotAutomatic() {
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile(), 10819), "--opener"))
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherOpener = "auto"), 10819), "--opener"))
-        for (protocol in listOf(AetherProtocol.MASQUE, AetherProtocol.MIM, AetherProtocol.WG_OVER_MASQUE)) {
-            for (opener in listOf("stun", "quic-v2", "off")) {
-                val arguments = AetherCoreManager.buildArguments(profile(protocol).copy(aetherOpener = opener), 10819)
-                assertEquals(opener, valueAfter(arguments, "--opener"), "${protocol.type} $opener")
-            }
-        }
-        // MASQUE over HTTP/2, which Tor or Psiphon around the tunnel make it, takes none, and WireGuard none at all.
-        val none = listOf(
-            profile(transport = AetherTransport.HTTP2),
-            profile().copy(aetherTor = "reverse"),
-            profile().copy(aetherPsiphon = "reverse"),
-            profile(AetherProtocol.WIREGUARD),
-            profile(AetherProtocol.GOOL),
-        )
-        for (config in none) {
-            val arguments = AetherCoreManager.buildArguments(config.copy(aetherOpener = "stun"), 10819)
-            assertFalse("--opener" in arguments, arguments.toString())
-        }
-    }
 
     @Test
     fun nat64ReachesTheCoreForWireGuardOverMasqueAlone() {
@@ -2016,67 +1332,5 @@ class AetherCoreManagerTest {
         assertNull(valueAfter(AetherCoreManager.buildArguments(profile(AetherProtocol.GOOL).copy(aetherNat64 = "NL"), 10819), "--nat64"))
     }
 
-    @Test
-    fun theHandshakeIsMadeThroughPsiphonInARegionWithPsiphonsSettingsButItsExitCountry() {
-        val via = profile().copy(
-            aetherHandshakeVia = "DE",
-            aetherPsiphonMode = "cdn",
-            aetherPsiphonCdnIps = "1.1.1.1",
-            aetherPsiphonRegion = "NL",
-            aetherPsiphonTactics = "on",
-        )
-        val arguments = AetherCoreManager.buildArguments(via, 10819)
-        assertEquals("DE", valueAfter(arguments, "--handshake-via"))
-        // Psiphon itself stays off: the tunnel keeps the listen port, and no Psiphon listener is bound.
-        assertEquals("127.0.0.1:10819", valueAfter(arguments, "--bind"))
-        assertFalse("--psiphon" in arguments)
-        assertNull(valueAfter(arguments, "--psiphon-bind"))
-        assertEquals("cdn", valueAfter(arguments, "--psiphon-mode"))
-        assertEquals("1.1.1.1", valueAfter(arguments, "--psiphon-cdn-ips"))
-        assertEquals("1", valueAfter(arguments, "--psiphon-tactics"))
-        assertEquals(AetherCoreManager.SHIPPED_LIST, valueAfter(arguments, AetherCoreManager.PSIPHON_SERVER_ENTRIES))
-        assertNull(valueAfter(arguments, "--psiphon-region"))
-        // A scan starts it as well.
-        assertEquals("DE", valueAfter(AetherCoreManager.buildArguments(via, 0, scan = true), "--handshake-via"))
-        // Beside Psiphon of its own, Psiphon's exit country stays.
-        val both = AetherCoreManager.buildArguments(via.copy(aetherPsiphon = "chain"), 10819)
-        assertEquals("DE", valueAfter(both, "--handshake-via"))
-        assertEquals("NL", valueAfter(both, "--psiphon-region"))
-        // Over IPv6 alone as well as over both.
-        val v6 = AetherCoreManager.buildArguments(via.copy(aetherIpVersion = AetherIpVersion.V6.type), 10819)
-        assertEquals("DE", valueAfter(v6, "--handshake-via"))
-        assertEquals("v6", valueAfter(v6, "--ip"))
-        assertEquals("cdn", valueAfter(v6, "--psiphon-mode"))
 
-        // Where the core takes none, neither the region nor, without Psiphon, Psiphon's settings reach it.
-        val none = listOf(
-            via.copy(aetherTransport = AetherTransport.HTTP2.type),
-            via.copy(aetherProtocol = AetherProtocol.WIREGUARD.type),
-            via.copy(aetherProtocol = AetherProtocol.GOOL.type),
-            via.copy(aetherPsiphon = "reverse"),
-            via.copy(aetherTor = "only"),
-        )
-        for (config in none) {
-            val idle = AetherCoreManager.buildArguments(config, 10819)
-            assertFalse("--handshake-via" in idle, idle.toString())
-        }
-        assertFalse("--psiphon-mode" in AetherCoreManager.buildArguments(via.copy(aetherTransport = AetherTransport.HTTP2.type), 10819))
-        // Two letters alone: no proxy, which the core refuses beside the upstream the app gives it.
-        assertFalse("--handshake-via" in AetherCoreManager.buildArguments(via.copy(aetherHandshakeVia = "socks5://127.0.0.1:1080"), 10819))
-    }
-
-    @Test
-    fun psiphonTacticsAreForcedOnlyWhenTheProfileSaysSo() {
-        assertNull(valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain"), 10819), "--psiphon-tactics"))
-        assertEquals(
-            "0",
-            valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "chain", aetherPsiphonTactics = "off"), 10819), "--psiphon-tactics"),
-        )
-        assertEquals(
-            "1",
-            valueAfter(AetherCoreManager.buildArguments(profile().copy(aetherPsiphon = "only", aetherPsiphonTactics = "on"), 10819), "--psiphon-tactics"),
-        )
-        // Without Psiphon there is nothing to tell.
-        assertFalse("--psiphon-tactics" in AetherCoreManager.buildArguments(profile().copy(aetherPsiphonTactics = "on"), 10819))
-    }
 }

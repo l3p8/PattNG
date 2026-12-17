@@ -492,21 +492,19 @@ class AetherIdentityManagerTest {
     }
 
     @Test
-    fun aCoreNeedsTheKeysOfItsProtocolAndNoneWithPsiphonOrTorAlone() {
+    fun aCoreNeedsTheKeysOfItsProtocol() {
         fun needed(vararg arguments: String) = AetherIdentityManager.filesNeededBy(arguments.toList())
         val masque = AetherIdentityManager.MASQUE_FILE
         val wireguard = AetherIdentityManager.WIREGUARD_FILE
         assertEquals(listOf(masque), needed("--protocol", "masque", "--h2"))
-        assertEquals(listOf(wireguard), needed("--protocol", "wg", "--tor"))
+        assertEquals(listOf(wireguard), needed("--protocol", "wg"))
         assertEquals(listOf(wireguard, AetherIdentityManager.WIREGUARD_INNER_FILE), needed("--wiw-outer", "162.159.192.1:2408"))
-        assertEquals(listOf(masque, AetherIdentityManager.MASQUE_INNER_FILE), needed("--protocol", "mim", "--psiphon-reverse"))
+        assertEquals(listOf(masque, AetherIdentityManager.MASQUE_INNER_FILE), needed("--protocol", "mim"))
         // WireGuard over MASQUE needs the MASQUE key and the WireGuard key it carries, both from the WARP keys page.
         assertEquals(listOf(masque, AetherIdentityManager.MASQUE_GOOL_FILE), needed("--protocol", "gool", "--gool-peer", "162.159.192.1:2408"))
         assertEquals(listOf(wireguard, AetherIdentityManager.WIREGUARD_INNER_FILE), needed("--protocol", "gool", "--gool-classic", "--wiw-scan"))
         // With no protocol named the core runs MASQUE.
         assertEquals(listOf(masque), needed())
-        assertEquals(emptyList<String>(), needed("--protocol", "wg", "--psiphon-only"))
-        assertEquals(emptyList<String>(), needed("--tor-only"))
     }
 
     @Test

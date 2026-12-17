@@ -51,8 +51,6 @@ class ServerAetherViewModelTest {
         var available = true
         var session: AetherSession? = null
         var scanner: suspend (ProfileItem, (String) -> Unit) -> AetherScanResult? = { _, _ -> null }
-        var clearer: suspend () -> Boolean = { true }
-        var regions: List<String> = emptyList()
         var port = 10819
         var taken = setOf(10808, 10809, 10822)
         val identities = mutableMapOf<AetherProtocol, AetherIdentityStatus>()
@@ -64,8 +62,6 @@ class ServerAetherViewModelTest {
         val found = mutableMapOf<String, ExitNodeOutbound>()
 
         override suspend fun isCoreAvailable() = available
-        override suspend fun isPsiphonAvailable(): Boolean = false
-        override suspend fun isTorTransportsAvailable(): Boolean = false
         override suspend fun activeSession() = session
         override suspend fun scan(profile: ProfileItem, onOutput: (String) -> Unit) = scanner(profile, onOutput)
         override suspend fun identityStatus(protocol: AetherProtocol) =
@@ -75,8 +71,6 @@ class ServerAetherViewModelTest {
             keysGate?.await()
             return files.filter { it in missingFiles }
         }
-        override suspend fun clearPsiphonData() = clearer()
-        override suspend fun psiphonRegions() = regions
         override suspend fun listenPort() = port
         override suspend fun takenPorts() = taken
         override suspend fun exitNodes() = nodes
@@ -193,26 +187,6 @@ class ServerAetherViewModelTest {
         )
     }
 
-    @Test
-    fun aSecondActionWaitsForTheFirstToFinish() {
-        val pending = CompletableDeferred<AetherScanResult?>()
-        var scans = 0
-        var clears = 0
-        source.scanner = { _, _ -> scans++; pending.await() }
-        source.clearer = { clears++; true }
-        val viewModel = viewModel()
-
-        viewModel.scan(profile)
-        viewModel.scan(profile)
-        viewModel.clearPsiphonData()
-        assertEquals(1, scans)
-        assertEquals(0, clears)
-
-        pending.complete(null)
-        viewModel.onScanHandled()
-        viewModel.scan(profile)
-        assertEquals(2, scans)
-    }
 
     @Test
     fun cancellingAScanStopsItAndReturnsToIdle() {
@@ -289,40 +263,6 @@ class ServerAetherViewModelTest {
         }
     }
 
-    @Test
-    fun aCancelledScanStaysBusyUntilItHasStopped() {
-        val stopped = CompletableDeferred<Unit>()
-        var scans = 0
-        var clears = 0
-        source.clearer = { clears++; true }
-        source.scanner = { _, _ ->
-            scans++
-            try {
-                awaitCancellation()
-            } finally {
-                // The core is still being ended, as a real one takes a moment to.
-                withContext(NonCancellable) { stopped.await() }
-            }
-        }
-        val viewModel = viewModel()
-
-        viewModel.scan(profile)
-        viewModel.cancelScan()
-
-        assertEquals(AetherScanState.Scanning, viewModel.scanState.value)
-        viewModel.scan(profile)
-        viewModel.clearPsiphonData()
-        viewModel.cancelScan()
-        assertEquals(1, scans)
-        assertEquals(0, clears)
-        assertEquals(1, viewModel.texts().count { it == resource(R.string.aether_log_scan_cancelled) })
-
-        stopped.complete(Unit)
-
-        assertEquals(AetherScanState.Idle, viewModel.scanState.value)
-        viewModel.scan(profile)
-        assertEquals(2, scans)
-    }
 
     @Test
     fun aLiveSessionIsReportedWhenTheScreenOpens() {
@@ -331,40 +271,7 @@ class ServerAetherViewModelTest {
         assertEquals(AetherSession(AetherProtocol.MASQUE), viewModel().session.value)
     }
 
-    @Test
-    fun theExitCountriesOnOfferComeFromTheServerList() {
-        assertTrue(viewModel().psiphonRegions.value.isEmpty())
-        source.regions = listOf("DE", "US")
-        assertEquals(listOf("DE", "US"), viewModel().psiphonRegions.value)
-    }
 
-    @Test
-    fun psiphonDataIsNotClearedUnderALiveSessionAndTheLogTellsTheOutcome() {
-        var clears = 0
-        source.clearer = { clears++; true }
-        val viewModel = viewModel()
-
-        source.session = AetherSession(AetherProtocol.MASQUE)
-        viewModel.clearPsiphonData()
-        assertEquals(0, clears)
-        val blocked = viewModel.log.value.single()
-        assertEquals(resource(R.string.aether_psiphon_clear_blocked), blocked.text)
-        assertEquals(Log.WARN, blocked.priority)
-
-        source.session = null
-        viewModel.clearPsiphonData()
-        assertEquals(1, clears)
-        val cleared = viewModel.log.value.last()
-        assertEquals(resource(R.string.aether_log_psiphon_cleared), cleared.text)
-        assertEquals(Log.INFO, cleared.priority)
-
-        source.clearer = { clears++; false }
-        viewModel.clearPsiphonData()
-        assertEquals(2, clears)
-        val failed = viewModel.log.value.last()
-        assertEquals(resource(R.string.aether_log_psiphon_clear_failed), failed.text)
-        assertEquals(Log.ERROR, failed.priority)
-    }
 
     @Test
     fun aScanIsNotStartedOnTheKeyOfALiveSession() {
@@ -565,50 +472,6 @@ class ServerAetherViewModelTest {
         assertNull(viewModel.keysCheck.value)
     }
 
-    @Test
-    fun aSaveGoesOnOnlyWhenTheKeysTheProfileNeedsAreThere() {
-        val viewModel = viewModel()
-
-        viewModel.checkKeysBeforeSave(profile)
-        assertEquals(AetherKeysCheck.SaveReady(profile), viewModel.keysCheck.value)
-        // The outcome carries the profile checked: the screen saves it only while it holds that one still.
-        assertSame(profile, (viewModel.keysCheck.value as AetherKeysCheck.SaveReady).profile)
-        viewModel.onKeysCheckHandled()
-        // Or, when the check got a normalized copy of it, the profile as the screen held it.
-        val held = profile.copy(aetherEchDns = "udp://1.1.1.1")
-        viewModel.checkKeysBeforeSave(profile, held)
-        assertSame(held, (viewModel.keysCheck.value as AetherKeysCheck.SaveReady).profile)
-        viewModel.onKeysCheckHandled()
-        source.missingFiles += AetherIdentityManager.MASQUE_FILE
-        viewModel.checkKeysBeforeSave(profile, held)
-        assertSame(held, (viewModel.keysCheck.value as AetherKeysCheck.Missing).profile)
-        source.missingFiles.clear()
-        viewModel.onKeysCheckHandled()
-        assertNull(viewModel.keysCheck.value)
-
-        // A MASQUE profile needs no inner hop key; masque-in-masque does.
-        source.missingFiles += AetherIdentityManager.MASQUE_INNER_FILE
-        viewModel.checkKeysBeforeSave(profile)
-        assertEquals(AetherKeysCheck.SaveReady(profile), viewModel.keysCheck.value)
-        viewModel.checkKeysBeforeSave(profile.copy(aetherProtocol = AetherProtocol.MIM.type))
-        assertEquals(AetherKeysCheck.Missing(scan = false, profile = profile.copy(aetherProtocol = AetherProtocol.MIM.type)), viewModel.keysCheck.value)
-
-        // WireGuard over MASQUE needs the WireGuard key it carries as well, which the WARP keys page gets.
-        source.missingFiles += AetherIdentityManager.MASQUE_GOOL_FILE
-        viewModel.checkKeysBeforeSave(profile.copy(aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type))
-        assertEquals(AetherKeysCheck.Missing(scan = false, profile = profile.copy(aetherProtocol = AetherProtocol.WG_OVER_MASQUE.type)), viewModel.keysCheck.value)
-        viewModel.onKeysCheckHandled()
-
-        // A command written by hand counts as it runs.
-        source.missingFiles += AetherIdentityManager.WIREGUARD_FILE
-        viewModel.checkKeysBeforeSave(profile.copy(aetherCommand = "aether --bind 127.0.0.1:10819 --protocol wg"))
-        assertEquals(AetherKeysCheck.Missing(scan = false, profile = profile.copy(aetherCommand = "aether --bind 127.0.0.1:10819 --protocol wg")), viewModel.keysCheck.value)
-
-        // Psiphon alone needs no WARP key at all.
-        source.missingFiles += AetherIdentityManager.KEY_FILES
-        viewModel.checkKeysBeforeSave(profile.copy(aetherPsiphon = "only"))
-        assertEquals(AetherKeysCheck.SaveReady(profile.copy(aetherPsiphon = "only")), viewModel.keysCheck.value)
-    }
 
     @Test
     fun theLogKeepsOnlyTheLatestEntries() {

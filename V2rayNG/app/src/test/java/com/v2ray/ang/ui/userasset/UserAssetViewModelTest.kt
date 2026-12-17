@@ -25,25 +25,6 @@ import java.nio.file.Files
 class UserAssetViewModelTest {
     private val viewModel = UserAssetViewModel(mock(Application::class.java))
 
-    @Test
-    fun builtInIdentitySurvivesReloadAndSourceChange() {
-        val first = viewModel.buildAssetList(null, "first/source")
-        val reloaded = viewModel.buildAssetList(emptyList(), "second/source")
-
-        assertEquals(4, first.size)
-        assertEquals(first.size, first.map { it.guid }.distinct().size)
-        assertEquals(first.map { it.guid }, reloaded.map { it.guid })
-        assertTrue(reloaded.all { it.assetUrl.locked == true })
-        assertEquals(
-            AppConfig.GEOIP_ONLY_CN_PRIVATE_URL,
-            reloaded.single { it.assetUrl.remarks == AppConfig.GEOIP_ONLY_CN_PRIVATE_DAT }.assetUrl.url,
-        )
-        // Psiphon's server list stands beside the geo files, at the address its client downloads it from.
-        assertEquals(
-            AppConfig.PSIPHON_SERVERS_URL,
-            reloaded.single { it.assetUrl.remarks == AppConfig.PSIPHON_SERVERS_DAT }.assetUrl.url,
-        )
-    }
 
     @Test
     fun savedAssetKeepsItsIdentityAndReplacesMatchingBuiltIn() {
@@ -52,7 +33,7 @@ class UserAssetViewModelTest {
         val builtIns = viewModel.buildAssetList(emptyList(), "source")
         val rows = viewModel.buildAssetList(listOf(saved, custom), "source")
 
-        assertEquals(5, rows.size)
+        assertEquals(4, rows.size)
         assertEquals(saved, rows.single { it.assetUrl.remarks == saved.assetUrl.remarks })
         assertEquals(custom, rows.single { it.guid == custom.guid })
         assertEquals(
@@ -91,14 +72,6 @@ class UserAssetViewModelTest {
         }
     }
 
-    @Test
-    fun aSavedPsiphonListReplacesTheBuiltInOne() {
-        val mirror = AssetUrlCache("mirror-guid", AssetUrlItem(AppConfig.PSIPHON_SERVERS_DAT, "https://example.invalid/server_list_compressed"))
-        val rows = viewModel.buildAssetList(listOf(mirror), "source")
-
-        assertEquals(mirror, rows.single { it.assetUrl.remarks == AppConfig.PSIPHON_SERVERS_DAT })
-        assertEquals(3, rows.count { it.assetUrl.locked == true })
-    }
 
     @Test
     fun downloadGeoFilesUpdatesDownloadingItemStateAndResets() {

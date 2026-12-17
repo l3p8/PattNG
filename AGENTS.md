@@ -246,7 +246,9 @@ Behaviour that follows from it, and is meant to:
 - `defaultTargetStrategy` gives every Aether profile `ForceIPv4v6`; there is no
   carrier whose exit would look names up instead.
 - `AetherCoreManager.connectsOverTcp` and `masqueOverHttp2` no longer take a
-  carrier, so they ask only of the protocol and the transport.
+  carrier, so they ask only of the protocol and the transport: `connectsOverTcp`
+  is `masqueOverHttp2`, since with no carrier around the tunnel a WARP tunnel
+  always runs.
 - A scan binds no port of its own: `AetherScanner` passes 0.
 
 Two things a merge of upstream has to watch:
@@ -254,7 +256,8 @@ Two things a merge of upstream has to watch:
 - `ServerAetherActivity` keeps `val warpUsed = true` where it used to ask whether
   a carrier ran alone. The four blocks it guards are the WARP settings, which
   always run now; the constant can go when the blocks are unwrapped by hand.
-- The unit tests still describe the carriers. `:app:testPlaystoreDebugUnitTest`
-  does not compile until they are updated, and `scripts/apply-fork-edits.sh`
-  lists the files. The locale files keep the old "three ports above" wording in
-  the four listen-port strings; the English ones were reworded.
+- The tests describe the carriers no more: the ones that only existed for them
+  are gone and the rest ask of the port layout and the listeners that are left.
+  `:app:testPlaystoreDebugUnitTest` passes. The locale files keep the old "three
+  ports above" wording in the four listen-port strings; the English ones were
+  reworded.

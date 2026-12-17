@@ -102,5 +102,4 @@ class AetherEditorRepository(private val context: Context) : AetherEditorSource 
 
     override suspend fun findExitNode(name: String): ExitNodeOutbound =
         withContext(Dispatchers.IO) { CoreOutboundBuilder.toOutboundOfNode(name) }
-    }
 }

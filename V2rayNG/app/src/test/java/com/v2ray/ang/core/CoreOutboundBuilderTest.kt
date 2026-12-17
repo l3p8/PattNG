@@ -256,38 +256,6 @@ class CoreOutboundBuilderTest {
         assertEquals(AppConfig.TARGET_STRATEGY_FORCE_IPV4V6, wireguard.targetStrategy)
     }
 
-    @Test
-    fun test_defaultTargetStrategy_anAetherProfileWhoseTrafficLeavesThroughTorOrPsiphonPassesNamesOn() {
-        fun aether(tor: AetherTor = AetherTor.OFF, psiphon: AetherPsiphon = AetherPsiphon.OFF, command: String? = null) =
-            ProfileItem.create(EConfigType.AETHER).apply {
-                aetherTor = tor.type
-                aetherPsiphon = psiphon.type
-                aetherCommand = command
-            }
-        fun default(profile: ProfileItem) = CoreOutboundBuilder.defaultTargetStrategy(profile)
-        val force = AppConfig.TARGET_STRATEGY_FORCE_IPV4V6
-        val asIs = AppConfig.TARGET_STRATEGY_AS_IS
-
-        // Inside the tunnel, or alone, Tor and Psiphon carry the traffic last, and look names up at their exit.
-        assertEquals(asIs, default(aether(tor = AetherTor.CHAIN)))
-        assertEquals(asIs, default(aether(tor = AetherTor.ONLY)))
-        assertEquals(asIs, default(aether(psiphon = AetherPsiphon.CHAIN)))
-        assertEquals(asIs, default(aether(psiphon = AetherPsiphon.ONLY)))
-        assertEquals(asIs, default(aether(tor = AetherTor.REVERSE, psiphon = AetherPsiphon.CHAIN)))
-        // Around the tunnel, they leave the traffic to WARP.
-        assertEquals(force, default(aether()))
-        assertEquals(force, default(aether(tor = AetherTor.REVERSE)))
-        assertEquals(force, default(aether(psiphon = AetherPsiphon.REVERSE)))
-        assertEquals(force, default(aether(tor = AetherTor.REVERSE, psiphon = AetherPsiphon.REVERSE)))
-
-        // A command of its own runs in place of the settings, so it says where the traffic leaves.
-        assertEquals(asIs, default(aether(command = "aether --masque --tor")))
-        assertEquals(asIs, default(aether(command = "aether --psiphon-only --psiphon-bind 127.0.0.1:10819")))
-        assertEquals(force, default(aether(tor = AetherTor.CHAIN, command = "aether --masque --tor-reverse")))
-        // One the app cannot read does not run, and the settings do.
-        assertEquals(asIs, default(aether(tor = AetherTor.CHAIN, command = "aether")))
-        assertEquals(force, default(aether(command = "aether --tor --tor-bind 127.0.0.1:")))
-    }
 
     @Test
     fun test_applyChainTargetStrategies_aHopCarryingTheHopBeforeItPassesNamesOnUnlessItsProfileSaysOtherwise() {
