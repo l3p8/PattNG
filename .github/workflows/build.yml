@@ -122,15 +122,21 @@ jobs:
         distribution: 'temurin'
         java-version: '21'
 
-    # This fork need not sign: without the keystore the release is built unsigned,
-    # and the tests and the check of the native libraries run the same.
+    # This fork need not sign: with no keystore secret the release is built unsigned, and the
+    # tests and the check of the native libraries run the same. The secret cannot be read in the
+    # condition of this step, so the step itself decides.
     - name: Decode Keystore
-      if: ${{ secrets.APP_KEYSTORE_BASE64 != '' }}
-      uses: timheuer/base64-to-file@v2.0.0
       id: android_keystore
-      with:
-        fileName: "android_keystore.jks"
-        encodedString: ${{ secrets.APP_KEYSTORE_BASE64 }}
+      env:
+        KEYSTORE_B64: ${{ secrets.APP_KEYSTORE_BASE64 }}
+      run: |
+        if [ -z "$KEYSTORE_B64" ]; then
+          echo "No APP_KEYSTORE_BASE64 secret; the release is built unsigned."
+          exit 0
+        fi
+        keystore="$RUNNER_TEMP/android_keystore.jks"
+        printf '%s' "$KEYSTORE_B64" | base64 -d > "$keystore"
+        echo "filePath=$keystore" >> "$GITHUB_OUTPUT"
 
     - name: Build APK
       env:
